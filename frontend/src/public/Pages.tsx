@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ChevronDown, Clock, MapPin, Phone, Mail, Users, X } from 'lucide-react'
+import { Armchair, Baby, Bath, BedDouble, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Coffee, DoorOpen, Lock, Mail, MapPin, Phone, Ruler, Sparkles, Tv, Users, Wifi, Wind, Wine, X } from 'lucide-react'
 import { Img } from '@/components/Img'
 import { GallerySlideshow } from '@/components/Slideshow'
 import { Seo } from '@/components/Seo'
@@ -9,7 +9,6 @@ import { Container, EventVenueCard, Heading, PageHero, Pending, Prose, RoomCard,
 import { useEventVenues, useGallery, useItems, useOffers, useRoom, useRooms, useSection, useSite } from './data'
 import { QueryState } from '@/components/ui/ui'
 import { money } from '@/lib/utils'
-import { Check, BedDouble, Ruler } from 'lucide-react'
 
 export function About() {
   const section = useSection('about')
@@ -26,27 +25,190 @@ export function Rooms() {
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{q.data?.map((r) => <RoomCard key={r.id} room={r} shuffleImages />)}</div></QueryState></Section></>)
 }
 
+const AMENITY_ICONS: Array<[RegExp, typeof Check]> = [
+  [/tv|dstv|screen|television/i, Tv],
+  [/tea|coffee|kettle|espresso/i, Coffee],
+  [/bath|shower|toilet|washroom/i, Bath],
+  [/bed|mattress|pillow/i, BedDouble],
+  [/wifi|wi-fi|internet/i, Wifi],
+  [/air|ac|cool|fan|climate/i, Wind],
+  [/wardrobe|closet|cabinet/i, DoorOpen],
+  [/study|desk|table|chair|work/i, Armchair],
+  [/safe|lock|box|security/i, Lock],
+  [/mini\s?bar|fridge|refrigerator|drink/i, Wine],
+  [/crib|baby|child|family|extra mattress/i, Baby],
+]
+
+function amenityIcon(name: string) {
+  const match = AMENITY_ICONS.find(([re]) => re.test(name))
+  return match ? match[1] : Sparkles
+}
+
+function RoomCarousel({ imgs, name }: { imgs: any[]; name: string }) {
+  const [active, setActive] = useState(0)
+  if (!imgs.length) return null
+  const prev = () => setActive((i) => (i - 1 + imgs.length) % imgs.length)
+  const next = () => setActive((i) => (i + 1) % imgs.length)
+  const prevIdx = (active - 1 + imgs.length) % imgs.length
+  const nextIdx = (active + 1) % imgs.length
+
+  return (
+    <div className="relative w-full overflow-hidden bg-neutral-900">
+      <div className="flex h-[320px] items-stretch gap-1 sm:h-[430px] lg:h-[500px]">
+        {imgs.length > 2 && (
+          <button
+            type="button"
+            onClick={prev}
+            aria-label="Previous photo"
+            className="relative hidden w-1/4 shrink-0 overflow-hidden opacity-85 transition-opacity hover:opacity-100 md:block"
+          >
+            <Img media={imgs[prevIdx]} eager className="h-full w-full object-cover" sizes="25vw" label={name} />
+          </button>
+        )}
+        <div className={`relative h-full overflow-hidden ${imgs.length > 2 ? 'w-full md:w-1/2' : imgs.length === 2 ? 'w-full md:w-3/4' : 'w-full'}`}>
+          <Img media={imgs[active]} eager className="h-full w-full object-cover" sizes="(min-width:768px) 60vw, 100vw" label={name} />
+        </div>
+        {imgs.length > 1 && (
+          <button
+            type="button"
+            onClick={next}
+            aria-label="Next photo"
+            className={`relative hidden shrink-0 overflow-hidden opacity-85 transition-opacity hover:opacity-100 md:block ${imgs.length === 2 ? 'w-1/4' : 'w-1/4'}`}
+          >
+            <Img media={imgs[nextIdx]} eager className="h-full w-full object-cover" sizes="25vw" label={name} />
+          </button>
+        )}
+      </div>
+
+      {imgs.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={prev}
+            aria-label="Previous photo"
+            className="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-forest-800 shadow-lg transition hover:scale-105 hover:bg-white sm:left-6"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={next}
+            aria-label="Next photo"
+            className="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-forest-800 shadow-lg transition hover:scale-105 hover:bg-white sm:right-6"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/30 px-3 py-1.5 backdrop-blur-xs">
+            {imgs.map((m: any, i: number) => (
+              <button
+                key={m.id ?? i}
+                type="button"
+                onClick={() => setActive(i)}
+                aria-label={`Photo ${i + 1}`}
+                className={`h-2 rounded-full transition-all ${i === active ? 'w-5 bg-white' : 'w-2 bg-white/55 hover:bg-white/80'}`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
 export function RoomDetail() {
   const { slug = '' } = useParams()
   const q = useRoom(slug)
   const r = q.data
-  const [active, setActive] = useState(0)
   const imgs = r ? [r.main_image, ...(r.gallery_images ?? [])].filter(Boolean) : []
-  return (<><Seo title={r?.name} description={r?.short_description} path={`/rooms/${slug}`} />
-    <Section><QueryState q={q as any}>{r && <div className="grid gap-10 lg:grid-cols-5">
-      <div className="lg:col-span-3"><Img media={imgs[active]} eager className="aspect-[4/3] w-full rounded-2xl" label={r.name} />
-        {imgs.length > 1 && <div className="mt-3 grid grid-cols-5 gap-2">{imgs.map((m: any, i: number) => <button key={m.id} onClick={() => setActive(i)} aria-label={`Photo ${i + 1}`} className={`overflow-hidden rounded-lg border-2 ${i === active ? 'border-gold-500' : 'border-transparent'}`}><Img media={m} className="aspect-square w-full" sizes="120px" /></button>)}</div>}</div>
-      <div className="space-y-5 lg:col-span-2">
-        <h1 className="text-5xl font-semibold text-forest-800">{r.name}</h1>
-        {r.is_sample && <p className="rounded bg-amber-100 px-3 py-1.5 text-xs text-amber-900">Sample data: not confirmed hotel information.</p>}
-        <p className="text-[#38443d]">{r.short_description}</p>
-        <div className="flex flex-wrap gap-4 text-sm text-[#4b5750]"><span className="flex items-center gap-1.5"><Users className="h-4 w-4" />Up to {r.max_occupancy} guests</span>
-          {r.bed_configuration && <span className="flex items-center gap-1.5"><BedDouble className="h-4 w-4" />{r.bed_configuration}</span>}{r.room_size_sqm && <span className="flex items-center gap-1.5"><Ruler className="h-4 w-4" />{r.room_size_sqm} m²</span>}</div>
-        <div className="rounded-xl border border-sand bg-white p-5">{r.default_rate_minor ? <><div className="text-xs uppercase text-[#7a847e]">Starting from</div><div className="text-3xl font-semibold text-forest-800">{money(r.default_rate_minor)}<span className="text-sm font-normal text-[#7a847e]"> / night</span></div><p className="mt-1 text-xs text-[#7a847e]">Final price depends on your dates; seasonal rates and taxes are calculated at booking.</p></> : <p className="text-sm text-[#5b665f]">Please enquire for the rate.</p>}
-          <Button asChild variant="gold" size="lg" className="mt-4 w-full"><Link to="/booking/search">Check availability & book</Link></Button></div>
-        {r.full_description && <Prose text={r.full_description} />}
-        {r.amenities?.length > 0 && <div><h2 className="mb-3 text-2xl font-semibold text-forest-800">Amenities</h2><ul className="grid grid-cols-2 gap-2 text-sm">{r.amenities.map((a: any) => <li key={a.id} className="flex items-center gap-2"><Check className="h-4 w-4 text-gold-500" />{a.name}</li>)}</ul></div>}
-      </div></div>}</QueryState></Section></>)
+  const amenities: any[] = r?.amenities ?? []
+  const familyAmenities = amenities.filter((a) => /crib|baby|child|family|extra mattress/i.test(a.name ?? ''))
+  const roomAmenities = amenities.filter((a) => !/crib|baby|child|family|extra mattress/i.test(a.name ?? ''))
+
+  return (
+    <>
+      <Seo title={r?.name} description={r?.short_description} path={`/rooms/${slug}`} />
+      <QueryState q={q as any}>
+        {r && (
+          <>
+            <RoomCarousel imgs={imgs} name={r.name} />
+            <Section>
+              <div className="mx-auto max-w-4xl space-y-10">
+                <div className="space-y-4">
+                  <h1 className="text-4xl font-semibold text-forest-800 sm:text-5xl">{r.name}</h1>
+                  {r.is_sample && <p className="inline-block rounded bg-amber-100 px-3 py-1 text-xs text-amber-900">Sample data: not confirmed hotel information.</p>}
+                  {r.short_description && <p className="text-base text-[#5b665f]">{r.short_description}</p>}
+
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-sand pb-6 pt-2 text-sm text-[#38443d]">
+                    {r.room_size_sqm && (
+                      <span className="flex items-center gap-2"><Ruler className="h-4 w-4 text-forest-800" />{r.room_size_sqm} m²</span>
+                    )}
+                    <span className="flex items-center gap-2"><Users className="h-4 w-4 text-forest-800" />{r.max_occupancy} Guests</span>
+                    {r.bed_configuration && (
+                      <span className="flex items-center gap-2"><BedDouble className="h-4 w-4 text-forest-800" />{r.bed_configuration}</span>
+                    )}
+                    <span className="flex items-center gap-2"><Wifi className="h-4 w-4 text-forest-800" />Free Wi-Fi</span>
+                    <span className="flex items-center gap-2"><Wind className="h-4 w-4 text-forest-800" />Air Conditioning</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-center gap-3 text-center">
+                  {r.default_rate_minor ? (
+                    <div className="text-sm text-[#5b665f]">
+                      Starting from <span className="text-2xl font-semibold text-forest-800">{money(r.default_rate_minor)}</span> <span>/ night</span>
+                    </div>
+                  ) : null}
+                  <Button asChild variant="gold" size="lg" className="min-w-[220px] px-10">
+                    <Link to="/booking/search">Book Your Stay</Link>
+                  </Button>
+                  <p className="text-xs text-[#7a847e]">Final price depends on your dates; seasonal rates and taxes are calculated at booking.</p>
+                </div>
+
+                {r.full_description && (
+                  <div className="text-[15px] leading-relaxed text-[#38443d]">
+                    <Prose text={r.full_description} />
+                  </div>
+                )}
+
+                {roomAmenities.length > 0 && (
+                  <div className="border-t border-sand pt-8">
+                    <h2 className="mb-6 text-2xl font-semibold text-forest-800 sm:text-3xl">Room Amenities</h2>
+                    <ul className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
+                      {roomAmenities.map((a: any) => {
+                        const Icon = amenityIcon(a.name ?? '')
+                        return (
+                          <li key={a.id} className="flex items-center gap-3 text-sm text-[#38443d]">
+                            <Icon className="h-5 w-5 shrink-0 text-gold-500" strokeWidth={1.6} />
+                            <span>{a.name}</span>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </div>
+                )}
+
+                {familyAmenities.length > 0 && (
+                  <div className="pt-2">
+                    <h2 className="mb-5 text-2xl font-semibold text-forest-800 sm:text-3xl">Family-friendly Amenities</h2>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      {familyAmenities.map((a: any) => {
+                        const Icon = amenityIcon(a.name ?? '')
+                        return (
+                          <div key={a.id} className="flex items-center gap-3 rounded-lg bg-sand/70 px-5 py-4 text-sm text-[#38443d]">
+                            <Icon className="h-5 w-5 shrink-0 text-gold-500" strokeWidth={1.6} />
+                            <span>{a.name}</span>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </Section>
+          </>
+        )}
+      </QueryState>
+    </>
+  )
 }
 
 export function Facilities() {
