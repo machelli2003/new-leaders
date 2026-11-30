@@ -5,6 +5,25 @@ from PIL import Image
 from app.config import get_config
 
 
+def test_cloudinary_storage_does_not_mount_local_uploads(tmp_path, monkeypatch):
+    from app import main
+    from app.config import Settings
+
+    settings = Settings(
+        app_env="development",
+        jwt_secret="test-secret",
+        storage_backend="cloudinary",
+        cloudinary_cloud_name="test-cloud",
+        cloudinary_api_key="test-key",
+        cloudinary_api_secret="test-secret",
+        local_upload_dir=str(tmp_path),
+    )
+    monkeypatch.setattr(main, "get_config", lambda: settings)
+    configured_app = main.create_app()
+
+    assert not any(getattr(route, "path", None) == settings.local_media_url for route in configured_app.routes)
+
+
 async def test_oversized_upload_is_rejected_before_image_processing(client, admin_h, monkeypatch):
     settings = get_config()
     monkeypatch.setattr(settings, "max_upload_mb", 1)

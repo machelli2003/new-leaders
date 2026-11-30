@@ -17,7 +17,7 @@ function FieldEditor({ f, value, onChange }: { f: FieldDef; value: any; onChange
   if (f.type === 'medias') return <MediaPicker label={f.label} multiple value={value ?? []} onChange={onChange} />
   const list: any[] = value ?? []
   return (<div className="space-y-2"><div className="text-sm font-medium">{f.label}</div>
-    {list.map((it, i) => <div key={i} className="relative space-y-2 rounded-lg border border-[var(--border)] p-3"><button type="button" aria-label="Remove" className="absolute right-2 top-2 text-red-600" onClick={() => onChange(list.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></button>
+    {list.map((it, i) => <div key={i} className="relative space-y-2 rounded-lg border border-[var(--border)] p-3"><button type="button" aria-label="Remove" className="absolute right-2 top-2 text-[var(--danger)]" onClick={() => onChange(list.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></button>
       {f.fields!.map((sf) => <FieldEditor key={sf.name} f={sf} value={it[sf.name]} onChange={(v) => onChange(list.map((x, j) => (j === i ? { ...x, [sf.name]: v } : x)))} />)}</div>)}
     <Button type="button" size="sm" variant="outline" onClick={() => onChange([...list, {}])}><Plus className="h-4 w-4" />Add</Button></div>)
 }

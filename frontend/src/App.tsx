@@ -1,5 +1,5 @@
 import type React from 'react'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useLayoutEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { RequireAuth } from '@/lib/auth'
 import { PublicLayout } from '@/public/Layout'
@@ -41,9 +41,20 @@ const Wizard = L(() => import('@/super/Super'), 'Wizard')
 
 const P = (path: string, el: JSX.Element, perm?: string) => <Route path={path} element={<RequireAuth perm={perm}>{el}</RequireAuth>} />
 
+function ThemeInitializer() {
+  useLayoutEffect(() => {
+    let theme = 'light'
+    try { theme = localStorage.getItem('nlh_theme') === 'dark' ? 'dark' : 'light' } catch { /* use light theme when storage is unavailable */ }
+    document.documentElement.classList.remove('dark')
+    document.documentElement.dataset.adminTheme = theme
+  }, [])
+  return null
+}
+
 export default function App() {
   return (
     <Suspense fallback={null}>
+      <ThemeInitializer />
       <Routes>
         <Route element={<PublicLayout />}>
           <Route index element={<Home />} />

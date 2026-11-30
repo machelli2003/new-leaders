@@ -14,7 +14,7 @@ export function FrontDesk() {
   const inv = [['arrivals'], ['departures'], ['inhouse'], ['dash']] as any; const mgr = can('reservations.manage')
   const ci = useAct(() => api(`/check-in/${dlg.r.id}`, { body: { id_verified: !!f.id, allow_early: !!f.early, override_payment: !!f.pay, override_room_status: !!f.room, note: f.note ?? '' } }), { ok: 'Checked in', invalidate: inv, onOk: () => setDlg(null) })
   const co = useAct(() => api(`/check-out/${dlg.r.id}`, { body: { allow_outstanding: !!f.out, reason: f.reason ?? '' } }), { ok: 'Checked out', invalidate: inv, onOk: () => setDlg(null) })
-  const row = (r: any, kind: 'in' | 'out') => <tr key={r.id}><Td><Link className="underline" to={`/admin/reservations/${r.id}`}>{r.reference}</Link></Td><Td>{r.guest?.name}</Td><Td>{r.rooms_count}</Td><Td><StatusBadge status={r.status} /></Td><Td>{r.balance > 0 ? <span className="text-amber-700">{money(r.balance)}</span> : 'Settled'}</Td>
+  const row = (r: any, kind: 'in' | 'out') => <tr key={r.id}><Td><Link className="underline" to={`/admin/reservations/${r.id}`}>{r.reference}</Link></Td><Td>{r.guest?.name}</Td><Td>{r.rooms_count}</Td><Td><StatusBadge status={r.status} /></Td><Td>{r.balance > 0 ? <span className="text-amber-700 dark:text-amber-300">{money(r.balance)}</span> : 'Settled'}</Td>
     <Td>{kind === 'in' && r.status !== 'checked_in' && <Button size="sm" onClick={() => { setF({}); setDlg({ kind, r }) }}>Check in</Button>}{kind === 'out' && r.status === 'checked_in' && <Button size="sm" onClick={() => { setF({}); setDlg({ kind, r }) }}>Check out</Button>}</Td></tr>
   const tbl = (q: any, kind: 'in' | 'out', empty: string) => <QueryState q={q} empty={{ show: q.data?.length === 0, text: empty } as any}><Table><thead><tr><Th>Reference</Th><Th>Guest</Th><Th>Rooms</Th><Th>Status</Th><Th>Balance</Th><Th /></tr></thead><tbody>{q.data?.map((r: any) => row(r, kind))}</tbody></Table></QueryState>
   return (<><PageHeader title="Check-in / check-out" actions={<Input type="date" aria-label="Date" value={date} onChange={(e) => setDate(e.target.value)} />} />
@@ -23,10 +23,10 @@ export function FrontDesk() {
     <Modal open={!!dlg} onOpenChange={() => setDlg(null)} title={dlg?.kind === 'in' ? `Check in ${dlg?.r.reference}` : `Check out ${dlg?.r?.reference}`}>{dlg && <div className="space-y-3">
       {dlg.kind === 'in' ? <>
         <Check label="I have verified the guest's identity per hotel procedure" checked={!!f.id} onChange={(e) => setF({ ...f, id: e.target.checked })} />
-        {dlg.r.balance > 0 && <p className="text-sm text-amber-700">Outstanding balance {money(dlg.r.balance)}.</p>}
+        {dlg.r.balance > 0 && <p className="text-sm text-amber-700 dark:text-amber-300">Outstanding balance {money(dlg.r.balance)}.</p>}
         {mgr && <div className="space-y-1 rounded border border-dashed border-[var(--border)] p-2 text-sm"><div className="text-xs text-[var(--muted)]">Manager overrides</div><Check label="Allow early check-in" checked={!!f.early} onChange={(e) => setF({ ...f, early: e.target.checked })} /><Check label="Check in with unpaid balance" checked={!!f.pay} onChange={(e) => setF({ ...f, pay: e.target.checked })} /><Check label="Room not ready (override)" checked={!!f.room} onChange={(e) => setF({ ...f, room: e.target.checked })} /></div>}
         <Field label="Note"><Input value={f.note ?? ''} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field><Button loading={ci.isPending} disabled={!f.id} onClick={() => ci.mutate(undefined)}>Check in</Button></>
-        : <>{dlg.r.balance > 0 && <p className="text-sm text-amber-700">Outstanding balance {money(dlg.r.balance)}. Record payment on the reservation first.</p>}
+        : <>{dlg.r.balance > 0 && <p className="text-sm text-amber-700 dark:text-amber-300">Outstanding balance {money(dlg.r.balance)}. Record payment on the reservation first.</p>}
           {mgr && dlg.r.balance > 0 && <><Check label="Check out with outstanding balance" checked={!!f.out} onChange={(e) => setF({ ...f, out: e.target.checked })} /><Field label="Reason"><Input value={f.reason ?? ''} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field></>}
           <Button loading={co.isPending} onClick={() => co.mutate(undefined)}>Check out</Button></>}</div>}</Modal></>)
 }

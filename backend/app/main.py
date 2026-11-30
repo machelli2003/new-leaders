@@ -155,7 +155,8 @@ def create_app() -> FastAPI:
 
     if cfg.storage_backend == "local":
         os.makedirs(cfg.local_upload_dir, exist_ok=True)
-        app.mount(cfg.local_media_url, StaticFiles(directory=cfg.local_upload_dir), name="media-files")
+        if os.path.isdir(cfg.local_upload_dir):
+            app.mount(cfg.local_media_url, StaticFiles(directory=cfg.local_upload_dir), name="media-files")
 
     @app.get("/robots.txt", include_in_schema=False)
     async def robots():

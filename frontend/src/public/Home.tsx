@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, BedDouble, CalendarDays, Check, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Img } from '@/components/Img'
+import { MediaPreview } from '@/components/MediaPreview'
 import { Container, EventVenueCard, Heading, Pending, Prose, Reveal, RoomCard, Section } from './Parts'
 import { useEventVenues, useGallery, useItems, useOffers, useRooms, useSection } from './data'
 import { Seo } from '@/components/Seo'
@@ -197,7 +198,7 @@ export default function Home() {
             <div className="animate-marquee gap-4">
               {[...gallery.slice(0, 10), ...gallery.slice(0, 10)].map((g, i) => (
                 <Link key={`${g.id}-${i}`} to="/gallery" className="group h-56 w-72 shrink-0 overflow-hidden rounded-xl shadow-sm sm:h-64 sm:w-80">
-                  <Img media={g} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" sizes="320px" />
+                  <MediaPreview media={g} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" sizes="320px" />
                 </Link>
               ))}
             </div>

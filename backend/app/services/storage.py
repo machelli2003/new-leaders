@@ -62,13 +62,64 @@ class S3Storage:
         self.s3.delete_object(Bucket=self.cfg.s3_bucket, Key=key)
 
 
+class CloudinaryStorage:
+    def __init__(self):
+        import cloudinary
+        from cloudinary import uploader
+
+        cfg = get_config()
+        if not all((cfg.cloudinary_cloud_name, cfg.cloudinary_api_key, cfg.cloudinary_api_secret)):
+            raise RuntimeError("Cloudinary storage requires CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET")
+        cloudinary.config(
+            cloud_name=cfg.cloudinary_cloud_name,
+            api_key=cfg.cloudinary_api_key,
+            api_secret=cfg.cloudinary_api_secret,
+            secure=True,
+        )
+        self.uploader = uploader
+
+    @staticmethod
+    def _public_id(key: str) -> str:
+        return os.path.splitext(key)[0] if key.lower().endswith((".webp", ".mp4", ".webm")) else key
+
+    def put(self, key: str, data: bytes, content_type: str) -> Stored:
+        resource_type = "video" if content_type.startswith("video/") else "image"
+        file_format = content_type.split("/", 1)[-1].split(";", 1)[0]
+        result = self.uploader.upload(
+            io.BytesIO(data),
+            public_id=self._public_id(key),
+            resource_type=resource_type,
+            format=file_format,
+            overwrite=True,
+            invalidate=True,
+        )
+        if not isinstance(result, dict) or not result.get("secure_url"):
+            raise RuntimeError("Cloudinary upload response did not contain a secure URL")
+        return Stored(key, result["secure_url"])
+
+    def delete(self, key: str) -> None:
+        result = self.uploader.destroy(
+            self._public_id(key),
+            resource_type="video" if key.lower().endswith((".mp4", ".webm")) else "image",
+            invalidate=True,
+        )
+        if not isinstance(result, dict) or result.get("result") not in {"ok", "not found"}:
+            raise RuntimeError("Cloudinary failed to delete the stored media")
+
+
 _storage = None
 
 
 def get_storage():
     global _storage
     if _storage is None:
-        _storage = S3Storage() if get_config().storage_backend == "s3" else LocalStorage()
+        backend = get_config().storage_backend
+        if backend == "s3":
+            _storage = S3Storage()
+        elif backend == "cloudinary":
+            _storage = CloudinaryStorage()
+        else:
+            _storage = LocalStorage()
     return _storage
 
 
@@ -106,11 +157,28 @@ def process_image(raw: bytes) -> dict:
     return {"width": img.width, "height": img.height, "variants": variants, "format": fmt}
 
 
+def process_video(raw: bytes, content_type: str = "") -> dict:
+    cfg = get_config()
+    if len(raw) > cfg.max_video_upload_mb * 1024 * 1024:
+        raise HTTPException(413, f"Video exceeds {cfg.max_video_upload_mb} MB")
+    if len(raw) >= 8 and raw[4:8] == b"ftyp":
+        fmt = "mp4"
+    elif raw.startswith(b"\x1a\x45\xdf\xa3"):
+        fmt = "webm"
+    else:
+        raise HTTPException(415, "Only valid MP4 and WebM videos are allowed")
+
+    mime = (content_type or "").split(";", 1)[0].strip().lower()
+    if mime and mime not in {f"video/{fmt}", "application/octet-stream"}:
+        raise HTTPException(415, "Video content type does not match the file format")
+    return {"format": fmt}
+
+
 def store_image(raw: bytes, folder: str = "images") -> dict:
     info = process_image(raw)
     st = get_storage()
     base = f"{folder}/{new_id()}"
-    out = {"width": info["width"], "height": info["height"], "size": len(raw), "variants": {}, "keys": []}
+    out = {"media_type": "image", "width": info["width"], "height": info["height"], "size": len(raw), "variants": {}, "keys": []}
     for name, data in info["variants"].items():
         s = st.put(f"{base}-{name}.webp", data, "image/webp")
         out["variants"][name] = s.url
@@ -119,10 +187,30 @@ def store_image(raw: bytes, folder: str = "images") -> dict:
     return out
 
 
+def store_video(raw: bytes, content_type: str = "", folder: str = "videos") -> dict:
+    info = process_video(raw, content_type)
+    key = f"{folder}/{new_id()}.{info['format']}"
+    stored = get_storage().put(key, raw, f"video/{info['format']}")
+    return {
+        "media_type": "video",
+        "url": stored.url,
+        "variants": {},
+        "width": None,
+        "height": None,
+        "size": len(raw),
+        "keys": [stored.key],
+    }
+
+
+def store_upload(raw: bytes, content_type: str = "") -> dict:
+    if (content_type or "").lower().startswith("video/") or (
+        len(raw) >= 8 and raw[4:8] == b"ftyp"
+    ) or raw.startswith(b"\x1a\x45\xdf\xa3"):
+        return store_video(raw, content_type)
+    return store_image(raw)
+
+
 def delete_keys(keys: list[str]) -> None:
     st = get_storage()
     for k in keys:
-        try:
-            st.delete(k)
-        except Exception:
-            pass
+        st.delete(k)

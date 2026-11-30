@@ -22,7 +22,7 @@ export function Brand({ light, centered = false, showName = false }: { light?: b
     <Link to="/" className={cn('flex items-center gap-3', centered && 'absolute left-1/2 top-1/2 z-0 w-max max-w-[32vw] -translate-x-1/2 -translate-y-1/2 flex-col justify-center gap-0 text-center sm:max-w-[280px]')} aria-label={`${p?.name ?? 'New Leaders Hotel'} home`}>
       {centered ? (
         <>
-          {!showName && p?.logo_image ? (
+          {!showName && p?.logo_image && (
             <Img
               media={p.logo_image}
               eager
@@ -31,9 +31,7 @@ export function Brand({ light, centered = false, showName = false }: { light?: b
                 light && 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.75)]'
               )}
             />
-          ) : !showName ? (
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-forest-800 font-serif text-lg text-gold-400">NL</span>
-          ) : null}
+          )}
           {showName && (
             <div className="flex flex-col items-center justify-center leading-tight">
               <span className={cn('max-w-full break-words font-serif text-[12px] font-semibold italic sm:hidden', light ? 'text-white' : 'text-forest-800')}>{brandName}</span>
@@ -46,8 +44,7 @@ export function Brand({ light, centered = false, showName = false }: { light?: b
         </>
       ) : (
         <>
-          {p?.logo_image ? <Img media={p.logo_image} eager className="h-10 w-auto max-w-[120px] object-contain" /> :
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-forest-800 font-serif text-lg text-gold-400">NL</span>}
+          {p?.logo_image && <Img media={p.logo_image} eager className="h-10 w-auto max-w-[120px] object-contain" />}
           <span className={cn('text-xl font-serif font-semibold leading-tight', light ? 'text-white' : 'text-forest-800')}>{brandName}
             {branchName && <span className={cn('block truncate font-sans text-[10px] font-medium uppercase tracking-[0.18em]', light ? 'text-gold-300' : 'text-gold-500')}>{branchName}</span>}</span>
         </>
@@ -61,7 +58,7 @@ function ComingSoon() {
   const p = data?.profile
   return (
     <div className="grid min-h-screen place-items-center bg-forest-900 p-6 text-center text-white">
-      <div className="max-w-md space-y-4"><div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-forest-700 font-serif text-2xl text-gold-400">NL</div>
+      <div className="max-w-md space-y-4">{p?.logo_image && <Img media={p.logo_image} eager className="mx-auto h-16 w-auto max-w-[220px] object-contain" />}
         <h1 className="text-4xl font-semibold">{p?.name ?? 'New Leaders Hotel'}</h1><p className="text-gold-300">{p?.branch_name}</p>
         <p className="text-white/80">Our new website is on its way. Please check back soon.</p>
         {p?.phones?.[0] && <p className="text-sm text-white/70">Call us: {p.phones[0]}</p>}</div>

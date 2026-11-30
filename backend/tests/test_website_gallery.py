@@ -1,7 +1,8 @@
-async def test_public_gallery_includes_all_published_media_categories(client, db):
+async def test_public_gallery_includes_published_non_logo_media(client, db):
     images = [
         {"_id": "gallery-image", "category": "gallery", "status": "published"},
         {"_id": "room-image", "category": "room", "status": "published"},
+        {"_id": "logo-image", "category": "logo", "status": "published"},
         {"_id": "draft-image", "category": "event", "status": "draft"},
     ]
     for image in images:

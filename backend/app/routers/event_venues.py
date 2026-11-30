@@ -188,6 +188,27 @@ class EventBookIn(EventDetails):
     payment_option: Literal["full", "deposit"] = "full"
 
 
+class StaffEventGuest(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: EmailStr | None = None
+    phone: str = Field(min_length=7, max_length=30, pattern=r"^[0-9+()\-\s]+$")
+    country: str = Field(default="Ghana", max_length=80)
+
+
+class StaffEventBookIn(EventDetails):
+    guest: StaffEventGuest
+    special_requests: str = Field(default="", max_length=1000)
+    payment_mode: Literal["payment_link", "at_hotel"]
+    payment_option: Literal["full", "deposit"] = "full"
+
+
+class EventOfflinePaymentIn(BaseModel):
+    amount_minor: int = Field(gt=0)
+    method: Literal["cash", "mobile_money", "card_pos", "bank_transfer", "other"] = "cash"
+    note: str = Field(default="", max_length=300)
+    idempotency_key: str = Field(min_length=16, max_length=128)
+
+
 def _slot_ids(venue_id: str, date: str, start: int, end: int) -> list[str]:
     return [f"{venue_id}|{date}|{minute:04d}" for minute in range(start, end, 15)]
 
@@ -259,9 +280,15 @@ async def _claim_slots(db, venue_id: str, date: str, start: int, end: int, reser
         return False
 
 
-@router.post("/event-bookings", status_code=201, dependencies=[Depends(booking_limiter)])
-async def create_event_booking(body: EventBookIn):
-    db = get_db()
+async def _create_event_booking(
+    db,
+    body: EventDetails,
+    guest_info: dict,
+    special_requests: str,
+    payment_option: str | None,
+    source: str,
+    created_by: dict | None,
+) -> tuple[dict, dict | None]:
     quote, venue = await _event_quote(db, body)
     if not quote["available"]:
         raise HTTPException(409, "That time is no longer available. Choose another time.")
@@ -269,7 +296,8 @@ async def create_event_booking(body: EventBookIn):
     settings = await get_settings(db)
     now = utcnow()
     reservation_id = new_id()
-    hold_expires_at = now + timedelta(minutes=int(settings["booking"]["hold_minutes"]))
+    status = "pending" if payment_option else "confirmed"
+    hold_expires_at = now + timedelta(minutes=int(settings["booking"]["hold_minutes"])) if payment_option else None
     start, end = _minutes(body.start_time), _minutes(body.end_time)
     if not await _claim_slots(db, venue["_id"], body.date, start, end, reservation_id, hold_expires_at):
         raise HTTPException(409, "That time was just booked. Choose another time.")
@@ -282,17 +310,17 @@ async def create_event_booking(body: EventBookIn):
         "attendees": body.attendees, "event_type": body.event_type,
     }
     try:
-        guest = await upsert_guest(db, body.guest.model_dump())
+        guest = await upsert_guest(db, guest_info)
         total = quote["total_minor"]
         reference = await generate_reference(db)
         reservation = {
             "_id": reservation_id, "reference": reference, "booking_type": "event",
-            "event_booking": event_details, "status": "pending", "payment_status": "unpaid", "source": "online",
+            "event_booking": event_details, "status": status, "payment_status": "unpaid", "source": source,
             "guest_id": guest["_id"],
             "guest": {"name": guest["name"], "email": guest.get("email"), "phone": guest.get("phone"), "country": guest.get("country")},
             "check_in": body.date, "check_out": (parse_date(body.date) + timedelta(days=1)).isoformat(), "nights": 1,
             "adults": body.attendees, "children": 0, "rooms_count": 1,
-            "special_requests": body.special_requests, "internal_notes": "", "pricing_history": [], "charges": [],
+            "special_requests": special_requests, "internal_notes": "", "pricing_history": [], "charges": [],
             "pricing": {
                 "currency": quote["currency"], "accommodation_minor": quote["subtotal_minor"], "extra_guest_minor": 0,
                 "discount": {"code": None, "title": None, "amount_minor": 0},
@@ -302,21 +330,52 @@ async def create_event_booking(body: EventBookIn):
             "total_amount": total, "amount_paid": 0, "balance": total,
             "confirm_threshold": confirm_threshold(total, settings["payment"]),
             "hold_expires_at": hold_expires_at, "checked_in_at": None, "checked_out_at": None,
-            "cancellation": None, "needs_attention": False, "created_by": None,
+            "cancellation": None, "needs_attention": False, "created_by": created_by["_id"] if created_by else None,
             "created_at": now, "updated_at": now,
         }
         await db.reservations.insert_one(reservation)
-        payment = await finance.init_online_payment(db, reservation, body.payment_option)
+        payment = await finance.init_online_payment(db, reservation, payment_option) if payment_option else None
     except Exception:
         await db.event_booking_slots.delete_many({"reservation_id": reservation_id})
         await db.reservations.update_one({"_id": reservation_id}, {"$set": {"status": "expired", "hold_expires_at": None}})
         raise
-    await audit(None, "event_booking.create", "reservation", reservation_id,
-                after={"reference": reference, **event_details, "total_minor": total})
-    await notify_guest(db, "booking_received", reservation)
+    await audit(created_by, "event_booking.create", "reservation", reservation_id,
+                after={"reference": reference, "source": source, **event_details, "total_minor": total})
+    if payment:
+        await notify_guest(db, "booking_received", reservation, f"Complete payment using this link: {payment['authorization_url']}")
+    else:
+        await notify_guest(db, "booking_confirmation", reservation)
+    return reservation, payment
+
+
+@router.post("/event-bookings", status_code=201, dependencies=[Depends(booking_limiter)])
+async def create_event_booking(body: EventBookIn):
+    reservation, payment = await _create_event_booking(
+        get_db(), body, body.guest.model_dump(), body.special_requests, body.payment_option, "online", None,
+    )
+    assert payment is not None
     return {
-        "reference": reference, "payment_reference": payment["reference"],
+        "reference": reservation["reference"], "payment_reference": payment["reference"],
         "authorization_url": payment["authorization_url"], "amount_minor": payment["amount_minor"],
+    }
+
+
+@router.post("/event-bookings/admin", status_code=201)
+async def create_staff_event_booking(body: StaffEventBookIn, user: dict = Depends(require("reservations.create"))):
+    if body.payment_mode == "payment_link" and not body.guest.email:
+        raise HTTPException(422, "Guest email is required when sending a payment link")
+    payment_option = body.payment_option if body.payment_mode == "payment_link" else None
+    reservation, payment = await _create_event_booking(
+        get_db(), body, body.guest.model_dump(), body.special_requests, payment_option, "staff", user,
+    )
+    return {
+        "id": reservation["_id"],
+        "reference": reservation["reference"],
+        "status": reservation["status"],
+        "payment_status": reservation["payment_status"],
+        "balance": reservation["balance"],
+        "authorization_url": payment["authorization_url"] if payment else None,
+        "payment_reference": payment["reference"] if payment else None,
     }
 
 
@@ -324,6 +383,25 @@ async def create_event_booking(body: EventBookIn):
 async def admin_event_bookings(user: dict = Depends(require("reservations.view"))):
     bookings = await get_db().reservations.find({"booking_type": "event"}).sort([("event_booking.date", -1), ("created_at", -1)]).to_list(500)
     return [ser(booking) for booking in bookings]
+
+
+@router.post("/event-bookings/admin/{reservation_id}/offline-payment", status_code=201)
+async def record_event_offline_payment(
+    reservation_id: str,
+    body: EventOfflinePaymentIn,
+    user: dict = Depends(require("payments.record")),
+):
+    db = get_db()
+    reservation = await db.reservations.find_one({"_id": reservation_id, "booking_type": "event"})
+    if not reservation:
+        raise HTTPException(404, "Event booking not found")
+    if reservation["status"] != "confirmed":
+        raise HTTPException(409, "Offline payments can only be recorded for confirmed event bookings.")
+    payment = await finance.record_offline(
+        db, reservation, body.amount_minor, body.method, body.note, user, body.idempotency_key,
+    )
+    await notify_guest(db, "payment_confirmation", await db.reservations.find_one({"_id": reservation_id}))
+    return ser(payment)
 
 
 @router.post("/event-bookings/admin/{reservation_id}/cancel")

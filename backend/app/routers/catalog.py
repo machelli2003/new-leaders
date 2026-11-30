@@ -301,6 +301,43 @@ async def archive_room(rid: str, user: dict = Depends(require("rooms.manage"))):
     return {"ok": True}
 
 
+@router.delete("/rooms/{rid}/permanent")
+async def permanently_delete_room(rid: str, user: dict = Depends(require("rooms.manage"))):
+    db = get_db()
+    room = await db.rooms.find_one({"_id": rid})
+    if not room:
+        raise HTTPException(404, "Room not found")
+    if room.get("archived") is not True:
+        raise HTTPException(409, "Archive the room before permanently deleting it.")
+
+    reservation_rooms = await db.reservation_rooms.find({}, {"room_id": 1, "assignment_history": 1}).to_list(None)
+    if any(
+        rr.get("room_id") == rid
+        or any(assignment.get("room_id") == rid for assignment in rr.get("assignment_history", []))
+        for rr in reservation_rooms
+    ):
+        raise HTTPException(409, "Room has reservation history and cannot be permanently deleted.")
+
+    for collection, field in (
+        (db.room_nights, "room_id"),
+        (db.room_blocks, "room_id"),
+        (db.housekeeping_tasks, "room_id"),
+        (db.pricing_rules, "room_id"),
+    ):
+        if await collection.find_one({field: rid}):
+            raise HTTPException(409, "Room has operational or pricing records and cannot be permanently deleted.")
+
+    maintenance_requests = await db.maintenance_requests.find({}, {"room_ids": 1}).to_list(None)
+    if any(rid in request.get("room_ids", []) for request in maintenance_requests):
+        raise HTTPException(409, "Room has operational or pricing records and cannot be permanently deleted.")
+
+    deleted = await db.rooms.delete_one({"_id": rid, "archived": True})
+    if not deleted.deleted_count:
+        raise HTTPException(409, "Room changed while being deleted. Refresh and try again.")
+    await audit(user, "room.permanent_delete", "room", rid, before={"number": room["number"]})
+    return {"ok": True}
+
+
 @router.post("/rooms/{rid}/restore")
 async def restore_room(rid: str, user: dict = Depends(require("rooms.manage"))):
     await get_db().rooms.update_one({"_id": rid}, {"$set": {"archived": False}})

@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where([data-admin-theme=dark] .admin-ui, [data-admin-theme=dark] .admin-ui *));
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -20,8 +20,78 @@
   --color-gold-600: #961414;
 }
 
-:root { --bg: #ffffff; --fg: #0b1a2e; --muted: #55657a; --border: #dce4ef; --card: #ffffff; --soft: #f2f6fb; --primary: #083366; --accent: #b81d1d; }
-.dark { --bg: #081220; --fg: #e8eef5; --muted: #93a4ba; --border: #1b2f4a; --card: #0d1b2e; --soft: #12233b; --primary: #3b82f6; --accent: #ef4444; }
+:root { --bg: #ffffff; --fg: #0b1a2e; --muted: #55657a; --border: #dce4ef; --card: #ffffff; --soft: #f2f6fb; --primary: #083366; --primary-hover: #04254d; --accent: #b81d1d; --accent-hover: #961414; --accent-foreground: #ffffff; --danger: #b42318; --danger-hover: #912018; }
+.dark { --bg: #081220; --fg: #e8eef5; --muted: #93a4ba; --border: #1b2f4a; --card: #0d1b2e; --soft: #12233b; --primary: #3b82f6; --primary-hover: #2563eb; --accent: #ef4444; --accent-hover: #dc2626; --accent-foreground: #ffffff; --danger: #ef4444; --danger-hover: #dc2626; }
+
+.admin-ui {
+  --bg: #f5f7f4;
+  --fg: #1c2b22;
+  --muted: #6b7a70;
+  --border: #e1e9e2;
+  --card: #ffffff;
+  --soft: #eef4ef;
+  --primary: #286347;
+  --primary-hover: #1f5039;
+  --accent: #d4b16a;
+  --accent-hover: #c19b51;
+  --accent-foreground: #2a281f;
+  --danger: #b94a48;
+  --danger-hover: #9e3836;
+  --danger-bg: #fff1ef;
+  --danger-fg: #923d39;
+  --danger-border: #f1d2cf;
+  --row-hover: #f4f8f4;
+  --chart-grid: #e0e9e1;
+  --chart-text: #76847a;
+  color-scheme: light;
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+[data-admin-theme="dark"] .admin-ui {
+  --bg: #0d1712;
+  --fg: #e7eee8;
+  --muted: #9baea0;
+  --border: #293a2f;
+  --card: #14221a;
+  --soft: #192b20;
+  --primary: #5da27a;
+  --primary-hover: #4a8d67;
+  --accent: #dfbd72;
+  --accent-hover: #cfa958;
+  --accent-foreground: #1e241c;
+  --danger: #f07870;
+  --danger-hover: #e15c54;
+  --danger-bg: #351f1d;
+  --danger-fg: #ffb6ad;
+  --danger-border: #633532;
+  --row-hover: #1a2d22;
+  --chart-grid: #2a3c30;
+  --chart-text: #a4b4a8;
+  color-scheme: dark;
+}
+
+.admin-ui,
+.admin-ui * {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.admin-ui :focus-visible {
+  outline-color: var(--accent);
+}
+
+.admin-ui .admin-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.admin-ui .admin-table tbody tr {
+  transition: background-color 140ms ease;
+}
+
+.admin-ui .admin-table tbody tr:hover {
+  background-color: var(--row-hover);
+}
 
 html { scroll-behavior: smooth; }
 body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }

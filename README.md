@@ -47,7 +47,7 @@ GitHub Actions runs security checks on pushes, pull requests, and weekly: `pip-a
 - Backend unit tests use an in-memory Mongo-compatible fixture for speed; **run the full flow against MongoDB/Atlas** before go-live.
 - **Paystack, Resend email and S3 storage were never exercised against live services** here (Paystack is tested with a fake gateway incl. signature checks). Test with `sk_test_` keys first.
 - SEO: the SPA gets per-route title/meta/OG/JSON-LD injected by the server, plus sitemap/robots. It is not full pre-rendering.
-- Rate limiter is in-memory (per process). Use a gateway/WAF or Redis-backed limiter for multi-instance.
+- Development may use per-process rate limits when `REDIS_URL` is unset. Production requires a reachable Redis service for shared rate limits; do not rely on per-process limits across workers or replicas.
 - Run the scheduler (hold expiry, reminders) on exactly one instance.
 - WhatsApp notifications are not included. Guest accounts are minimal (lookup by reference + email is the main path).
 - Frontend was type-checked and built, but not browser-tested end to end; expect small UI fixes.

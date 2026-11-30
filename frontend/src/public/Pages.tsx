@@ -108,10 +108,10 @@ export function Gallery() {
   const q = useGallery()
   const [open, setOpen] = useState<any>(null)
   return (<><Seo title="Gallery" path="/gallery" /><PageHero title="Gallery" sub="Explore New Leaders Hotel & Events Centre." />
-    <Section><QueryState q={q as any} empty={{ show: !q.data?.length, text: 'No published images are available in the Media Library.' }}>
+    <Section><QueryState q={q as any} empty={{ show: !q.data?.length, text: 'No published media is available in the Media Library.' }}>
       {!!q.data?.length && <GallerySlideshow images={q.data} onOpen={setOpen} />}
     </QueryState>
-      {open && <div className="animate-fade-in fixed inset-0 z-50 grid place-items-center bg-black/90 p-4" role="dialog" aria-modal="true" onClick={() => setOpen(null)}><button className="absolute right-4 top-4 text-white" aria-label="Close"><X /></button><img src={open.variants?.lg ?? open.url} alt={open.alt} className="max-h-[90vh] max-w-full rounded" /></div>}</Section></>)
+      {open && <div className="animate-fade-in fixed inset-0 z-50 grid place-items-center bg-black/90 p-4" role="dialog" aria-modal="true" onClick={() => setOpen(null)}><button className="absolute right-4 top-4 text-white" aria-label="Close"><X /></button>{open.media_type === 'video' ? <video src={open.url} controls autoPlay playsInline aria-label={open.alt_text ?? open.title ?? 'Video'} className="max-h-[90vh] max-w-full rounded" onClick={(e) => e.stopPropagation()} /> : <img src={open.variants?.lg ?? open.url} alt={open.alt_text ?? open.title ?? ''} className="max-h-[90vh] max-w-full rounded" />}</div>}</Section></>)
 }
 
 export function Offers() {

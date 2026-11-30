@@ -29,14 +29,14 @@ export function Login({ superAdmin }: { superAdmin?: boolean }) {
       setErr(errMsg(x))
     } finally { setBusy(false) }
   }
-  return (<div className="grid min-h-screen place-items-center bg-[var(--soft)] p-4"><Seo title={superAdmin ? 'Super Admin sign in' : 'Staff sign in'} noindex />
+  return (<div className="admin-ui grid min-h-screen place-items-center bg-[var(--soft)] p-4"><Seo title={superAdmin ? 'Super Admin sign in' : 'Staff sign in'} noindex />
     <Card className="w-full max-w-sm"><CardBody className="space-y-5">
       <div className="text-center"><ShieldCheck className="mx-auto h-9 w-9 text-[var(--primary)]" /><h1 className="mt-2 text-2xl font-semibold">{superAdmin ? 'Super Admin' : 'Staff sign in'}</h1><p className="text-sm text-[var(--muted)]">New Leaders Hotel & Events Centre</p></div>
       <form onSubmit={submit} className="space-y-4">
         <Field label="Email"><Input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
         <Field label="Password"><Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
         {(needOtp || superAdmin) && <Field label="Authenticator code" hint={needOtp ? undefined : 'Only if two-factor is enabled'}><Input inputMode="numeric" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value)} /></Field>}
-        {err && <p role="alert" className="text-sm text-red-600">{err}</p>}
+        {err && <p role="alert" className="text-sm text-[var(--danger)]">{err}</p>}
         <Button className="w-full" loading={busy}>Sign in</Button></form></CardBody></Card></div>)
 }
 
@@ -51,8 +51,8 @@ export function ChangePassword() {
     catch (x) { toast.error(errMsg(x)) } finally { setBusy(false) }
   }
 
-  return (<div className="grid min-h-screen place-items-center bg-[var(--soft)] p-4"><Card className="w-full max-w-sm"><CardBody>
-    <h1 className="mb-1 text-xl font-semibold">Change password</h1>{user?.must_change_password && <p className="mb-3 text-sm text-amber-700">You must set a new password before continuing.</p>}
+  return (<div className="admin-ui grid min-h-screen place-items-center bg-[var(--soft)] p-4"><Card className="w-full max-w-sm"><CardBody>
+    <h1 className="mb-1 text-xl font-semibold">Change password</h1>{user?.must_change_password && <p className="mb-3 text-sm text-amber-700 dark:text-amber-300">You must set a new password before continuing.</p>}
     <form onSubmit={submit} className="space-y-4">
       <Field label="Current password"><Input type="password" required value={cur} onChange={(e) => setCur(e.target.value)} /></Field>
       <Field label="New password" hint="At least 10 characters, with letters and numbers"><Input type="password" required minLength={10} value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
@@ -84,7 +84,7 @@ export function MfaEnrollment() {
       } catch (x) { setErr(errMsg(x)) } finally { setBusy(false) }
     }
 
-    return (<div className="grid min-h-screen place-items-center bg-[var(--soft)] p-4"><Seo title="Set up two-factor authentication" noindex />
+    return (<div className="admin-ui grid min-h-screen place-items-center bg-[var(--soft)] p-4"><Seo title="Set up two-factor authentication" noindex />
       <Card className="w-full max-w-md"><CardBody className="space-y-4">
         <div className="text-center"><ShieldCheck className="mx-auto h-9 w-9 text-[var(--primary)]" /><h1 className="mt-2 text-2xl font-semibold">Secure your Super Admin account</h1>
           <p className="text-sm text-[var(--muted)]">Two-factor authentication is required. Add this account to an authenticator app, then verify a code.</p></div>
@@ -98,7 +98,7 @@ export function MfaEnrollment() {
             <Button className="w-full" loading={busy}>Enable two-factor authentication</Button>
           </form>
         </>}
-        {err && <p role="alert" className="text-sm text-red-600">{err}</p>}
+        {err && <p role="alert" className="text-sm text-[var(--danger)]">{err}</p>}
         <Button variant="outline" className="w-full" onClick={() => void logout()}>Sign out</Button>
         <p className="text-xs text-[var(--muted)]">Save your authenticator’s recovery information somewhere secure. Do not share the setup key.</p>
       </CardBody></Card></div>)

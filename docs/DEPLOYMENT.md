@@ -12,15 +12,19 @@
 | `CORS_ORIGINS`, `PUBLIC_BASE_URL` | Your site origin(s) |
 | `PAYSTACK_SECRET_KEY` | Backend only. `sk_test_…` first, then live |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Optional for notifications; required to deliver guest-account password reset links |
-| `STORAGE_BACKEND` | `local` (needs a persistent volume) or `s3` (+ `S3_*`) |
+| `STORAGE_BACKEND` | `local` for development/testing; `cloudinary` is required in production |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Required for Cloudinary storage; backend-only credentials |
+| `MAX_UPLOAD_MB`, `MAX_VIDEO_UPLOAD_MB` | Image upload limit (default 8 MB) and MP4/WebM video limit (default 100 MB) |
 | `RUN_SCHEDULER` | `true` on exactly one instance |
 | `SERVE_FRONTEND` | `true` to serve the built SPA (with SEO tags) from the API |
 | `SUPER_ADMIN_EMAIL/PASSWORD` | First boot only, then remove |
 
-Never commit `.env`. Paystack and database credentials never go in the frontend.
+Never commit `.env`. Payment, database and storage credentials never go in the frontend.
 Set both required configuration values explicitly before startup. Install pinned production packages with `pip install --require-hashes -r backend/requirements.txt`; do not install from the unpinned input constraints in `backend/requirements.in`. Regenerate the lock from reviewed constraints using the `pip-compile --allow-unsafe --generate-hashes` commands in the README.
 
-`.env.example` contains development placeholders only. Production startup rejects a local MongoDB URL, non-HTTPS public URL/CORS origins, weak JWT secrets, insecure cookies, or incomplete S3 configuration. Supply production values through the hosting platform's secret manager instead of copying the development template unchanged. A production Super Admin must complete authenticator enrollment before using privileged APIs.
+`.env.example` contains development placeholders only. Production startup rejects a local MongoDB URL, non-HTTPS public URL/CORS origins, weak JWT secrets, insecure cookies, or storage backends other than Cloudinary. Supply production values through the hosting platform's secret manager instead of copying the development template unchanged. A production Super Admin must complete authenticator enrollment before using privileged APIs.
+
+For Cloudinary, create an account and copy its cloud name, API key and API secret into the backend environment. Set `STORAGE_BACKEND=cloudinary` only after all three values are present. New images are converted to WebP and videos are stored as MP4/WebM; both are delivered using Cloudinary secure URLs. Existing local media URLs are not migrated automatically; migrate them before deploying Cloudinary-only production settings. Local uploads are served only when the local storage backend is selected.
 
 Rate limits use a Redis-backed sliding window shared across app workers and replicas. Docker Compose starts a private Redis service with no published port and defaults `REDIS_URL` to it; set `REDIS_URL` in the deployment environment to use a managed Redis-compatible service instead. Redis is required in production: an unavailable rate-limit store causes startup to fail or requests to return `503`, never a silent in-memory bypass. The Compose Redis instance is intentionally ephemeral; its counters reset on restart.
 
@@ -39,7 +43,7 @@ Guest-account password reset links are single-use and expire after 10 minutes. C
 
 ## Backups & recovery
 - MongoDB Atlas: enable continuous cloud backup or scheduled backups, and regularly test restore into a separate database.
-- Back up the uploads volume (or use S3 versioning).
+- Keep a separate backup of original media files and verify Cloudinary asset recovery options.
 - Recovery: restore DB, restore uploads, start one app instance; expired holds are released automatically.
 
 ## Health & monitoring

@@ -86,6 +86,74 @@ async def test_event_booking_prevents_overlapping_slots_and_cancel_releases_them
     assert released.status_code == 201, released.text
 
 
+async def test_staff_can_create_at_hotel_event_and_receptionist_can_record_payment(client, admin_h, recep_h, db):
+    venue = await setup_venue(client, admin_h)
+    payload = {
+        "venue_id": venue["id"], "date": future(10), "start_time": "09:00", "end_time": "10:00",
+        "attendees": 30, "event_type": "Conference",
+        "guest": {"name": "Walk In Guest", "phone": "+233200000000"},
+        "payment_mode": "at_hotel",
+    }
+
+    created = await client.post("/api/v1/event-bookings/admin", headers=recep_h, json=payload)
+
+    assert created.status_code == 201, created.text
+    booking = created.json()
+    assert booking["status"] == "confirmed"
+    assert booking["payment_status"] == "unpaid"
+    reservation = await db.reservations.find_one({"_id": booking["id"]})
+    assert reservation["source"] == "staff"
+    assert reservation["created_by"]
+    slots = await db.event_booking_slots.find({"reservation_id": booking["id"]}).to_list(None)
+    assert len(slots) == 4 and all(slot["hold_expires_at"] is None for slot in slots)
+
+    paid = await client.post(
+        f"/api/v1/event-bookings/admin/{booking['id']}/offline-payment",
+        headers=recep_h,
+        json={
+            "amount_minor": booking["balance"], "method": "cash",
+            "idempotency_key": "event-staff-offline-payment-0001",
+        },
+    )
+    assert paid.status_code == 201, paid.text
+    updated = await db.reservations.find_one({"_id": booking["id"]})
+    assert updated["status"] == "confirmed"
+    assert updated["payment_status"] == "paid"
+
+    conflict = await client.post("/api/v1/event-bookings/quote", json={
+        "venue_id": venue["id"], "date": future(10), "start_time": "09:00", "end_time": "10:00",
+        "attendees": 30, "event_type": "Conference",
+    })
+    assert conflict.status_code == 200 and conflict.json()["available"] is False
+
+
+async def test_staff_can_create_event_payment_link_and_requires_email(client, admin_h, recep_h, db):
+    venue = await setup_venue(client, admin_h)
+    payload = {
+        "venue_id": venue["id"], "date": future(11), "start_time": "09:00", "end_time": "10:00",
+        "attendees": 30, "event_type": "Conference",
+        "guest": {"name": "Online Guest", "email": "event@example.com", "phone": "+233200000000"},
+        "payment_mode": "payment_link",
+    }
+
+    created = await client.post("/api/v1/event-bookings/admin", headers=recep_h, json=payload)
+
+    assert created.status_code == 201, created.text
+    booking = created.json()
+    assert booking["authorization_url"].startswith("https://checkout.paystack.test/")
+    reservation = await db.reservations.find_one({"_id": booking["id"]})
+    assert reservation["status"] == "pending"
+    assert reservation["source"] == "staff"
+    assert await db.event_booking_slots.count_documents({"reservation_id": booking["id"]}) == 4
+
+    without_email = {**payload, "guest": {"name": "Walk In Guest", "phone": "+233200000000"}}
+    refused = await client.post(
+        "/api/v1/event-bookings/admin", headers=recep_h,
+        json={**without_email, "date": future(12)},
+    )
+    assert refused.status_code == 422
+
+
 async def test_concurrent_event_bookings_cannot_claim_same_time(client, admin_h):
     venue = await setup_venue(client, admin_h)
     results = await asyncio.gather(*[

@@ -5,16 +5,16 @@ import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const variants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--card)] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer',
   {
     variants: {
       variant: {
-        default: 'bg-forest-700 text-white hover:bg-forest-800',
-        gold: 'bg-gold-500 text-white hover:bg-gold-600',
-        outline: 'border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--soft)]',
+        default: 'bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)]',
+        gold: 'bg-[var(--accent)] text-[var(--accent-foreground)] hover:bg-[var(--accent-hover)]',
+        outline: 'border border-[var(--border)] bg-[var(--card)] text-[var(--fg)] hover:bg-[var(--soft)]',
         ghost: 'hover:bg-[var(--soft)]',
-        destructive: 'bg-red-600 text-white hover:bg-red-700',
-        link: 'text-forest-600 underline-offset-4 hover:underline p-0 h-auto',
+        destructive: 'bg-[var(--danger)] text-white hover:bg-[var(--danger-hover)]',
+        link: 'text-[var(--primary)] underline-offset-4 hover:underline p-0 h-auto',
       },
       size: { default: 'h-10 px-4 py-2', sm: 'h-8 px-3 text-xs', lg: 'h-12 px-7 text-base', icon: 'h-9 w-9' },
     },

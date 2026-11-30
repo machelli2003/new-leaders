@@ -4,6 +4,7 @@ import io
 from PIL import Image
 
 from app import utils
+from app.config import get_config
 from .conftest import future, guest, stay
 
 
@@ -98,13 +99,28 @@ async def test_media_upload_validation_usage_and_delete_warning(client, admin_h,
     up = await client.post("/api/v1/media", headers=admin_h, data={"category": "room", "title": "Standard room"}, files=[("files", ("a.png", png(), "image/png")), ("files", ("b.png", png(1200, 800), "image/png"))])
     assert up.status_code == 201 and len(up.json()) == 2
     m = up.json()[0]
-    assert set(m["variants"]) == {"sm", "md", "lg"} and m["alt_text"]
+    assert m["media_type"] == "image" and set(m["variants"]) == {"sm", "md", "lg"} and m["alt_text"]
     # invalid / disguised files are rejected on content, not extension
     bad = await client.post("/api/v1/media", headers=admin_h, files=[("files", ("evil.png", b"<?php echo 1;", "image/png"))])
     assert bad.status_code == 415
     svg = await client.post("/api/v1/media", headers=admin_h, files=[("files", ("x.svg", b"<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>", "image/svg+xml"))])
     assert svg.status_code == 415
     assert (await client.post("/api/v1/media", headers=recep_h, files=[("files", ("a.png", png(), "image/png"))])).status_code == 403
+    mp4 = b"\x00\x00\x00\x18ftypisom" + b"\x00" * 24
+    video = await client.post("/api/v1/media", headers=admin_h, data={"category": "gallery"},
+                              files=[("files", ("hotel.mp4", mp4, "video/mp4"))])
+    assert video.status_code == 201
+    assert video.json()[0]["media_type"] == "video"
+    assert video.json()[0]["url"].endswith(".mp4")
+    webm_bytes = b"\x1a\x45\xdf\xa3" + b"\x00" * 24
+    webm = await client.post("/api/v1/media", headers=admin_h, data={"category": "gallery"},
+                             files=[("files", ("hotel.webm", webm_bytes, "video/webm"))])
+    assert webm.status_code == 201
+    assert webm.json()[0]["media_type"] == "video"
+    assert webm.json()[0]["url"].endswith(".webm")
+    rejected_video = await client.post("/api/v1/media", headers=admin_h,
+                                       files=[("files", ("bad.webm", b"not a video", "video/webm"))])
+    assert rejected_video.status_code == 415
     # use it on a category, then deletion must warn
     await client.patch(f"/api/v1/room-categories/{hotel['std']['id']}", headers=admin_h, json={"main_media_id": m["id"]})
     usage = (await client.get(f"/api/v1/media/{m['id']}/usage", headers=admin_h)).json()
@@ -118,6 +134,14 @@ async def test_media_upload_validation_usage_and_delete_warning(client, admin_h,
     other = up.json()[1]
     rep = await client.post(f"/api/v1/media/{other['id']}/replace", headers=admin_h, files=[("file", ("n.png", png(300, 300, (0, 0, 255)), "image/png"))])
     assert rep.status_code == 200 and rep.json()["id"] == other["id"] and rep.json()["width"] == 300
+
+
+async def test_video_upload_size_limit(client, admin_h, monkeypatch):
+    monkeypatch.setattr(get_config(), "max_video_upload_mb", 1)
+    oversized = b"\x00\x00\x00\x18ftypisom" + b"\x00" * (1024 * 1024)
+    response = await client.post("/api/v1/media", headers=admin_h,
+                                 files=[("files", ("large.mp4", oversized, "video/mp4"))])
+    assert response.status_code == 413
 
 
 async def test_cms_draft_publish_preview_and_public_resolution(client, admin_h, hotel, db):
