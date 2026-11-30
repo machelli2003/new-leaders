@@ -12,20 +12,20 @@ import { MediaPicker } from '@/components/MediaPicker'
 import { addDays, fromMinor, isoToday, money, toMinor } from '@/lib/utils'
 
 const emptyVenue = {
-  name: '', slug: '', description: '', capacity: 30, hourly_rate: '',
+  name: '', slug: '', description: '', capacity: 30, daily_rate: '',
   opening_time: '06:00', closing_time: '23:00', capacity_confirmed: true, main_media_id: null as string | null,
   gallery_media_ids: [] as string[], status: 'draft',
 }
 
 function VenueForm({ venue, onClose }: { venue: any | null; onClose: () => void }) {
   const [v, setV] = useState<any>(venue ? {
-    ...emptyVenue, ...venue, hourly_rate: fromMinor(venue.hourly_rate_minor),
+    ...emptyVenue, ...venue, daily_rate: fromMinor(venue.daily_rate_minor ?? venue.hourly_rate_minor),
     capacity_confirmed: venue.capacity_confirmed ?? venue.slug !== 'event-centre',
   } : emptyVenue)
   const save = useAct(() => {
     const body = {
       name: v.name, slug: v.slug || null, description: v.description, capacity: Number(v.capacity),
-      hourly_rate_minor: toMinor(v.hourly_rate), opening_time: v.opening_time, closing_time: v.closing_time,
+      daily_rate_minor: toMinor(v.daily_rate), opening_time: v.opening_time, closing_time: v.closing_time,
       capacity_confirmed: v.capacity_confirmed,
       main_media_id: v.main_media_id, gallery_media_ids: v.gallery_media_ids, status: v.status,
     }
@@ -38,7 +38,7 @@ function VenueForm({ venue, onClose }: { venue: any | null; onClose: () => void 
       <Field label="Venue name"><Input required minLength={2} {...field('name')} /></Field>
       <Field label="URL slug (optional)"><Input {...field('slug')} placeholder="generated from name" /></Field>
       <Field label="Maximum capacity"><Input type="number" min={1} max={10000} required {...field('capacity')} /></Field>
-      <Field label="Hourly rate (GHS)"><Input type="number" min={0} step="0.01" required {...field('hourly_rate')} /></Field>
+      <Field label="Daily rate (GHS)"><Input type="number" min={0} step="0.01" required {...field('daily_rate')} /></Field>
       <Field label="Opens"><Input type="time" step={900} required {...field('opening_time')} /></Field>
       <Field label="Closes"><Input type="time" step={900} required {...field('closing_time')} /></Field>
     </div>
@@ -47,7 +47,7 @@ function VenueForm({ venue, onClose }: { venue: any | null; onClose: () => void 
     <MediaPicker label="Main image" category="event" value={v.main_media_id} onChange={(id: string | null) => setV({ ...v, main_media_id: id })} />
     <MediaPicker label="Gallery images" category="event" multiple value={v.gallery_media_ids} onChange={(ids: string[]) => setV({ ...v, gallery_media_ids: ids })} />
     <Field label="Status"><Select {...field('status')}><option value="draft">Draft</option><option value="published">Published / bookable</option></Select></Field>
-    <p className="text-xs text-[var(--muted)]">Published venues with a non-zero hourly rate appear on the Events page. You can upload and select photos here; uploads are categorized as Event media. The event centre's starting capacity is only a 500+ placeholder; confirm its actual maximum before publishing.</p>
+    <p className="text-xs text-[var(--muted)]">Published venues with a non-zero daily rate appear on the Events page. You can upload and select photos here; uploads are categorized as Event media. The event centre's starting capacity is only a 500+ placeholder; confirm its actual maximum before publishing.</p>
     <Button loading={save.isPending} disabled={v.name.trim().length < 2} onClick={() => save.mutate(undefined)}>Save venue</Button>
   </div>)
 }
@@ -65,13 +65,13 @@ export function EventVenuesAdmin() {
     ok: 'Venue archived', invalidate: [['event-venues-admin'], ['event-venues'], ['pub', 'event-venues']], onOk: () => setArchive(null),
   })
 
-  return (<><PageHeader title="Event venues" desc="Set hourly rates, capacity, opening hours, photos and publishing status."
+  return (<><PageHeader title="Event venues" desc="Set fixed daily rates, capacity, opening hours, photos and publishing status."
     actions={<><Button variant="outline" asChild><Link to="/events">View public events</Link></Button>{manage && <><Button variant="outline" loading={defaults.isPending} onClick={() => defaults.mutate(undefined)}>Add standard venues</Button><Button onClick={() => setEditor({})}><Plus className="h-4 w-4" />Add venue</Button></>}</>} />
-    <Card className="mb-5"><CardBody className="text-sm text-[var(--muted)]">Use “Add standard venues” once to create the requested 100-seat and 30-seat conference rooms and the 500+ event centre. They start as drafts with no rate. Add photos and hourly rates; confirm the event centre's actual maximum guest capacity before publishing it.</CardBody></Card>
+    <Card className="mb-5"><CardBody className="text-sm text-[var(--muted)]">Use “Add standard venues” once to create the requested 100-seat and 30-seat conference rooms and the 500+ event centre. They start as drafts with no rate. Add photos and fixed daily rates; confirm the event centre's actual maximum guest capacity before publishing it.</CardBody></Card>
     <QueryState q={venues as any} empty={{ show: venues.data?.length === 0, text: 'No event venues yet. Add the standard venues or create one.' }}>
-      {venues.data && <Table><thead><tr><Th>Venue</Th><Th>Capacity</Th><Th>Hourly rate</Th><Th>Hours</Th><Th>Status</Th><Th /></tr></thead>
+      {venues.data && <Table><thead><tr><Th>Venue</Th><Th>Capacity</Th><Th>Daily rate</Th><Th>Hours</Th><Th>Status</Th><Th /></tr></thead>
         <tbody>{venues.data.map((v: any) => <tr key={v.id}><Td className="font-medium">{v.name}{v.id && v.main_image && <span className="ml-2 text-xs text-[var(--muted)]">Image set</span>}{v.capacity === 501 && <Badge tone="blue" className="ml-2">500+</Badge>}</Td>
-          <Td>{!v.capacity_confirmed ? <><Badge tone="amber">{v.slug === 'event-centre' ? 'Confirm actual max' : 'Confirm capacity'}</Badge><div className="mt-1 text-xs">{v.capacity}</div></> : v.capacity === 501 && v.slug === 'event-centre' ? '500+' : v.capacity}</Td><Td>{v.hourly_rate_minor ? money(v.hourly_rate_minor) : <span className="text-amber-600 dark:text-amber-300">Not set</span>}</Td>
+          <Td>{!v.capacity_confirmed ? <><Badge tone="amber">{v.slug === 'event-centre' ? 'Confirm actual max' : 'Confirm capacity'}</Badge><div className="mt-1 text-xs">{v.capacity}</div></> : v.capacity === 501 && v.slug === 'event-centre' ? '500+' : v.capacity}</Td><Td>{(v.daily_rate_minor ?? v.hourly_rate_minor) ? money(v.daily_rate_minor ?? v.hourly_rate_minor) : <span className="text-amber-600 dark:text-amber-300">Not set</span>}</Td>
           <Td>{v.opening_time}–{v.closing_time}</Td><Td><StatusBadge status={v.status} /></Td>
           <Td>{manage && <><Button size="sm" variant="outline" onClick={() => setEditor(v)}>Edit</Button>{v.status !== 'archived' && <Button size="sm" variant="ghost" onClick={() => setArchive(v)}>Archive</Button>}</>}</Td>
         </tr>)}</tbody></Table>}
@@ -93,7 +93,7 @@ function StaffEventBookingForm({ onClose }: { onClose: () => void }) {
   })
   const [created, setCreated] = useState<any>(null)
   const venues = useGet<any[]>(['event-venues-admin'], '/event-venues/admin')
-  const bookableVenues = (venues.data ?? []).filter((venue) => venue.status === 'published' && venue.hourly_rate_minor > 0)
+  const bookableVenues = (venues.data ?? []).filter((venue) => venue.status === 'published' && (venue.daily_rate_minor ?? venue.hourly_rate_minor) > 0)
   const venue = bookableVenues.find((item) => item.id === form.venue_id)
   const quoteInput = {
     venue_id: form.venue_id, date: form.date, start_time: form.start_time, end_time: form.end_time,
@@ -159,7 +159,7 @@ function StaffEventBookingForm({ onClose }: { onClose: () => void }) {
     {quote.isFetching && <p className="text-xs text-[var(--muted)]">Checking availability and price…</p>}
     {quote.data && <div className="rounded-md border border-[var(--border)] p-3 text-sm">
       {!quote.data.available ? <p className="text-amber-700 dark:text-amber-300">That time is unavailable. Choose another slot.</p> : <>
-        <div className="flex justify-between"><span>Venue hire ({quote.data.duration_minutes / 60} hours)</span><span>{money(quote.data.subtotal_minor, quote.data.currency)}</span></div>
+        <div className="flex justify-between"><span>Venue hire (fixed daily rate)</span><span>{money(quote.data.subtotal_minor, quote.data.currency)}</span></div>
         {quote.data.taxes.map((tax: any) => <div key={tax.name} className="flex justify-between text-[var(--muted)]"><span>{tax.name}</span><span>{money(tax.amount_minor, quote.data.currency)}</span></div>)}
         <div className="mt-2 flex justify-between border-t border-[var(--border)] pt-2 font-semibold"><span>Total</span><span>{money(quote.data.total_minor, quote.data.currency)}</span></div>
       </>}
@@ -198,7 +198,7 @@ export function EventBookingsAdmin() {
   }
   const validPayment = offlinePayment && toMinor(paymentForm.amount) > 0 && toMinor(paymentForm.amount) <= offlinePayment.balance
 
-  return (<><PageHeader title="Event bookings" desc="Hourly event venue reservations and their payment status."
+  return (<><PageHeader title="Event bookings" desc="Event venue reservations and their payment status."
     actions={can('reservations.create') && <Button onClick={() => setStaffBooking(true)}><Plus className="h-4 w-4" />New booking</Button>} />
     <QueryState q={bookings as any} empty={{ show: bookings.data?.length === 0, text: 'No event bookings have been made yet.' }}>
       {bookings.data && <Table><thead><tr><Th>Reference</Th><Th>Venue & event</Th><Th>Date / time</Th><Th>Guest</Th><Th>Guests</Th><Th>Total</Th><Th>Status</Th><Th>Payment</Th><Th /></tr></thead>

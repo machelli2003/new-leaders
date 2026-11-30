@@ -66,7 +66,7 @@ export function EventBooking() {
             <Card><CardBody className="space-y-4">
               <h2 className="text-xl font-semibold text-forest-800">Event details</h2>
               <Field label="Venue"><Select required value={form.venue_id} onChange={set('venue_id')}><option value="">Choose a venue</option>{venues.data.map((v) => <option key={v.id} value={v.id}>{v.name} — up to {v.capacity}</option>)}</Select></Field>
-              {venue && <div className="grid gap-4 sm:grid-cols-[160px_1fr]"><Img media={venue.main_image} className="aspect-[4/3] w-full rounded-lg" label={venue.name} /><div className="space-y-1"><h3 className="font-semibold">{venue.name}</h3><p className="text-sm text-[#4b5750]">{venue.description}</p><p className="text-sm">Capacity: {venue.capacity} · {money(venue.hourly_rate_minor)} / hour</p><p className="text-xs text-[#7a847e]">Booking hours: {venue.opening_time}–{venue.closing_time}</p></div></div>}
+              {venue && <div className="grid gap-4 sm:grid-cols-[160px_1fr]"><Img media={venue.main_image} className="aspect-[4/3] w-full rounded-lg" label={venue.name} /><div className="space-y-1"><h3 className="font-semibold">{venue.name}</h3><p className="text-sm text-[#4b5750]">{venue.description}</p><p className="text-sm">Capacity: {venue.capacity} · {money(venue.daily_rate_minor ?? venue.hourly_rate_minor)} / day</p><p className="text-xs text-[#7a847e]">Booking hours: {venue.opening_time}–{venue.closing_time}</p></div></div>}
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Event date"><Input type="date" min={today} required value={form.date} onChange={set('date')} /></Field>
                 <Field label="Expected guests"><Input type="number" min={1} max={venue?.capacity ?? 10000} required value={form.attendees} onChange={set('attendees')} /></Field>
@@ -90,8 +90,8 @@ export function EventBooking() {
             <h2 className="text-xl font-semibold text-forest-800">Booking summary</h2>
             {quote.isError && <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">{errMsg(quote.error)}</p>}
             {quote.data && !quote.data.available && <p role="alert" className="rounded bg-amber-50 p-3 text-sm text-amber-800">That time is unavailable. Please choose another time.</p>}
-            {quote.data?.available && <><div className="space-y-1 text-sm"><div className="flex justify-between gap-2"><span>Hourly rate</span><span>{money(quote.data.hourly_rate_minor)}</span></div>
-              <div className="flex justify-between gap-2"><span>Duration</span><span>{quote.data.duration_minutes / 60} hour{quote.data.duration_minutes === 60 ? '' : 's'}</span></div>
+            {quote.data?.available && <><div className="space-y-1 text-sm"><div className="flex justify-between gap-2"><span>Daily rate (fixed)</span><span>{money(quote.data.daily_rate_minor ?? quote.data.subtotal_minor, quote.data.currency)}</span></div>
+              <div className="flex justify-between gap-2"><span>Event hours</span><span>{form.start_time}–{form.end_time}</span></div>
               <div className="flex justify-between gap-2"><span>Venue hire</span><span>{money(quote.data.subtotal_minor, quote.data.currency)}</span></div>
               {quote.data.taxes.map((t: any) => <div key={t.name} className="flex justify-between gap-2"><span>{t.name}</span><span>{money(t.amount_minor, quote.data.currency)}</span></div>)}
               <div className="flex justify-between border-t border-sand pt-2 text-base font-semibold"><span>Total</span><span>{money(quote.data.total_minor, quote.data.currency)}</span></div></div>

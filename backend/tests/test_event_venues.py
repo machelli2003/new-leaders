@@ -12,7 +12,7 @@ async def setup_venue(client, admin_h, *, capacity=100, rate=10000):
     if capacity != venue["capacity"] or rate:
         updated = await client.patch(
             f"/api/v1/event-venues/admin/{venue['id']}", headers=admin_h,
-            json={"capacity": capacity, "hourly_rate_minor": rate, "status": "published"},
+            json={"capacity": capacity, "daily_rate_minor": rate, "status": "published"},
         )
         assert updated.status_code == 200, updated.text
         venue = updated.json()
@@ -39,13 +39,13 @@ async def test_event_venue_defaults_publish_and_hourly_quote(client, admin_h):
     refused = await client.patch(
         f"/api/v1/event-venues/admin/{by_slug['event-centre']['id']}",
         headers=admin_h,
-        json={"hourly_rate_minor": 10000, "status": "published"},
+        json={"daily_rate_minor": 10000, "status": "published"},
     )
     assert refused.status_code == 422
     confirmed = await client.patch(
         f"/api/v1/event-venues/admin/{by_slug['event-centre']['id']}",
         headers=admin_h,
-        json={"hourly_rate_minor": 10000, "capacity_confirmed": True, "status": "published"},
+        json={"daily_rate_minor": 10000, "capacity_confirmed": True, "status": "published"},
     )
     assert confirmed.status_code == 200
 
@@ -56,7 +56,8 @@ async def test_event_venue_defaults_publish_and_hourly_quote(client, admin_h):
     quote = await client.post("/api/v1/event-bookings/quote", json=request)
     assert quote.status_code == 200, quote.text
     assert quote.json()["duration_minutes"] == 90
-    assert quote.json()["subtotal_minor"] == 15000
+    assert quote.json()["subtotal_minor"] == 10000
+    assert quote.json()["daily_rate_minor"] == 10000
     assert quote.json()["available"] is True
     too_many = await client.post("/api/v1/event-bookings/quote", json={**request, "attendees": 101})
     assert too_many.status_code == 400

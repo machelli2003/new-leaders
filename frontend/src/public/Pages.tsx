@@ -75,10 +75,10 @@ export function Events() {
   const eventOptions = c?.services?.length ? c.services : items ?? []
   const phones: string[] = site?.profile?.phones ?? []
   return (<><Seo title="Events & Conferences" path="/events" />
-    <PageHero title={c?.title ?? 'Events & Conferences'} sub="Find the right space for meetings, conferences, weddings and celebrations. Check venue availability and book by the hour." />
+    <PageHero title={c?.title ?? 'Events & Conferences'} sub="Find the right space for meetings, conferences, weddings and celebrations. Check venue availability and book your event date." />
     <Section>
-      <Heading eyebrow="Hourly venue hire" title="Choose your venue" desc="Compare capacity, hourly rates and available hours, then select a date for your event." />
-      <QueryState q={venues as any} empty={{ show: venues.data?.length === 0, text: 'Event venues will appear here once they are published with an hourly rate.' }}>
+      <Heading eyebrow="Daily venue hire" title="Choose your venue" desc="Compare capacity, fixed daily rates and available hours, then select a date for your event." />
+      <QueryState q={venues as any} empty={{ show: venues.data?.length === 0, text: 'Event venues will appear here once they are published with a daily rate.' }}>
         {venues.data && <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{venues.data.map((venue: any) => <EventVenueCard key={venue.id} venue={venue} />)}</div>}
       </QueryState>
     </Section>

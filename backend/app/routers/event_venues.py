@@ -1,4 +1,4 @@
-"""Bookable event venues and hourly event reservations."""
+"""Bookable event venues and fixed daily-rate event reservations."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta
@@ -27,7 +27,8 @@ class VenueIn(BaseModel):
     slug: str | None = None
     description: str = Field(default="", max_length=3000)
     capacity: int = Field(ge=1, le=10000)
-    hourly_rate_minor: int = Field(default=0, ge=0)
+    daily_rate_minor: int = Field(default=0, ge=0)
+    hourly_rate_minor: int | None = Field(default=None, ge=0)
     opening_time: str = Field(default="06:00", pattern=r"^\d{2}:\d{2}$")
     closing_time: str = Field(default="23:00", pattern=r"^\d{2}:\d{2}$")
     capacity_confirmed: bool = True
@@ -50,13 +51,17 @@ def _minutes(value: str) -> int:
     return minutes
 
 
+def _daily_rate(venue: dict) -> int:
+    return int(venue.get("daily_rate_minor") or venue.get("hourly_rate_minor") or 0)
+
+
 def _validate_venue(venue: dict) -> None:
     start, end = _minutes(venue["opening_time"]), _minutes(venue["closing_time"])
     if end <= start:
         raise HTTPException(422, "Closing time must be after opening time")
     if venue["status"] == "published":
-        if venue["hourly_rate_minor"] <= 0:
-            raise HTTPException(422, "Set an hourly rate before publishing this venue")
+        if _daily_rate(venue) <= 0:
+            raise HTTPException(422, "Set a daily rate before publishing this venue")
         if not venue.get("capacity_confirmed", venue.get("slug") != "event-centre"):
             raise HTTPException(422, "Confirm the event centre's actual maximum capacity before publishing")
 
@@ -76,13 +81,20 @@ async def _unique_slug(db, name: str, requested: str | None = None, exclude: str
 async def _resolved(db, items: list[dict] | dict) -> list[dict] | dict:
     from .website import resolve
 
-    return await resolve(db, [ser(x) for x in items] if isinstance(items, list) else ser(items))
+    def _norm(doc: dict) -> dict:
+        out = ser(doc)
+        out["daily_rate_minor"] = _daily_rate(doc)
+        return out
+
+    return await resolve(db, [_norm(x) for x in items] if isinstance(items, list) else _norm(items))
 
 
 @router.get("/event-venues", dependencies=[Depends(public_limiter)])
 async def public_venues():
     db = get_db()
-    venues = await db.event_venues.find({"status": "published", "hourly_rate_minor": {"$gt": 0}}).sort([("name", 1)]).to_list(None)
+    venues = await db.event_venues.find(
+        {"status": "published", "$or": [{"daily_rate_minor": {"$gt": 0}}, {"hourly_rate_minor": {"$gt": 0}}]}
+    ).sort([("name", 1)]).to_list(None)
     return await _resolved(db, venues)
 
 
@@ -108,7 +120,7 @@ async def add_default_venues(user: dict = Depends(require("rooms.manage"))):
             continue
         venue = {
             "_id": new_id(), "slug": slug, "name": name, "description": description,
-            "capacity": capacity, "hourly_rate_minor": 0, "opening_time": "06:00", "closing_time": "23:00",
+            "capacity": capacity, "daily_rate_minor": 0, "opening_time": "06:00", "closing_time": "23:00",
             "capacity_confirmed": slug != "event-centre",
             "main_media_id": None, "gallery_media_ids": [], "status": "draft",
             "created_at": now, "updated_at": now,
@@ -123,6 +135,9 @@ async def add_default_venues(user: dict = Depends(require("rooms.manage"))):
 async def create_venue(body: VenueIn, user: dict = Depends(require("rooms.manage"))):
     db = get_db()
     venue = body.model_dump()
+    if not venue.get("daily_rate_minor") and venue.get("hourly_rate_minor"):
+        venue["daily_rate_minor"] = venue["hourly_rate_minor"]
+    venue.pop("hourly_rate_minor", None)
     _validate_venue(venue)
     venue.update({
         "_id": new_id(), "slug": await _unique_slug(db, body.name, body.slug),
@@ -140,6 +155,9 @@ async def update_venue(venue_id: str, body: VenuePatch, user: dict = Depends(req
     if not before:
         raise HTTPException(404, "Event venue not found")
     patch = body.model_dump(exclude_unset=True)
+    if "daily_rate_minor" not in patch and "hourly_rate_minor" in patch and patch["hourly_rate_minor"] is not None:
+        patch["daily_rate_minor"] = patch["hourly_rate_minor"]
+    patch.pop("hourly_rate_minor", None)
     merged = {**before, **patch}
     _validate_venue(merged)
     if "name" in patch or "slug" in patch:
@@ -225,7 +243,8 @@ async def _event_quote(db, body: EventDetails) -> tuple[dict, dict]:
         raise HTTPException(400, "Event date is too far in advance")
 
     venue = await db.event_venues.find_one({"_id": body.venue_id, "status": "published"})
-    if not venue or int(venue.get("hourly_rate_minor") or 0) <= 0:
+    daily_rate = _daily_rate(venue) if venue else 0
+    if not venue or daily_rate <= 0:
         raise HTTPException(404, "Event venue not found or not bookable")
     if body.attendees > int(venue["capacity"]):
         raise HTTPException(400, f"This venue accommodates up to {venue['capacity']} guests")
@@ -242,7 +261,7 @@ async def _event_quote(db, body: EventDetails) -> tuple[dict, dict]:
     now = utcnow()
     await db.event_booking_slots.delete_many({"_id": {"$in": slots}, "hold_expires_at": {"$ne": None, "$lt": now}})
     occupied = await db.event_booking_slots.find_one({"_id": {"$in": slots}})
-    subtotal = round_div(int(venue["hourly_rate_minor"]) * duration, 60)
+    subtotal = daily_rate
     taxes = [
         {"name": tax["name"], "rate_bp": int(tax["rate_bp"]),
          "amount_minor": round_div(subtotal * int(tax["rate_bp"]), 10000)}
@@ -253,7 +272,7 @@ async def _event_quote(db, body: EventDetails) -> tuple[dict, dict]:
     quote = {
         "venue_id": venue["_id"], "venue_name": venue["name"], "date": body.date,
         "start_time": body.start_time, "end_time": body.end_time, "duration_minutes": duration,
-        "hourly_rate_minor": venue["hourly_rate_minor"], "attendees": body.attendees,
+        "daily_rate_minor": daily_rate, "attendees": body.attendees,
         "subtotal_minor": subtotal, "taxes": taxes, "total_minor": total,
         "currency": settings["booking"]["currency"], "payment_options": options,
         "available": occupied is None,
