@@ -15,7 +15,7 @@ export function Reveal({ children, className = '' }: { children: ReactNode; clas
   useEffect(() => {
     const el = ref.current
     if (!el || typeof IntersectionObserver === 'undefined') { setShown(true); return }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShown(true); io.disconnect() } }, { threshold: 0.08 })
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShown(true); io.disconnect() } }, { threshold: 0.01, rootMargin: '200px 0px' })
     io.observe(el)
     return () => io.disconnect()
   }, [])

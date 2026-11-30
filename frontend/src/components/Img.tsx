@@ -2,8 +2,8 @@ import { cn } from '@/lib/utils'
 
 export type MediaObj = { id: string; url: string; variants?: { sm?: string; md?: string; lg?: string }; alt?: string; width?: number; height?: number } | null | undefined
 
-/** Responsive, lazy image. Missing media is omitted rather than replaced with a placeholder. */
-export function Img({ media, className, sizes = '(min-width: 1024px) 50vw, 100vw', eager, label }: { media: MediaObj; className?: string; sizes?: string; eager?: boolean; label?: string }) {
+/** Responsive image that loads immediately by default so visuals appear right away on refresh. */
+export function Img({ media, className, sizes = '(min-width: 1024px) 50vw, 100vw', eager = true, label }: { media: MediaObj; className?: string; sizes?: string; eager?: boolean; label?: string }) {
   if (!media) return null
   const v = media.variants
   return (

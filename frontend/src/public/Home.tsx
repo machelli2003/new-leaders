@@ -4,25 +4,35 @@ import { ArrowRight, BedDouble, CalendarDays, Check, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Img } from '@/components/Img'
 import { MediaPreview } from '@/components/MediaPreview'
-import { Container, EventVenueCard, Heading, Pending, Prose, Reveal, RoomCard, Section } from './Parts'
+import { Container, EventVenueCard, Heading, RoomCard, Reveal, Section } from './Parts'
 import { useEventVenues, useGallery, useItems, useOffers, useRooms, useSection } from './data'
 import { Seo } from '@/components/Seo'
+
+function SkeletonCards({ count = 3, cols = 'md:grid-cols-2 lg:grid-cols-3' }: { count?: number; cols?: string }) {
+  return (
+    <div className={`grid gap-6 ${cols}`}>
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="h-64 animate-pulse rounded-xl border border-sand bg-white/70" />
+      ))}
+    </div>
+  )
+}
 
 export default function Home() {
   const [videoLoaded, setVideoLoaded] = useState(false)
   const hero = useSection('home.hero').data?.content
-  const intro = useSection('home.intro').data?.content
   const restaurant = useSection('restaurant').data?.content
   const events = useSection('events').data?.content
-  const { data: featured } = useRooms(true)
-  const { data: allRooms } = useRooms(false)
-  const { data: facilities } = useItems('facility')
+  const { data: featured, isLoading: featuredLoading } = useRooms(true)
+  const { data: allRooms, isLoading: allRoomsLoading } = useRooms(false)
+  const { data: facilities, isLoading: facilitiesLoading } = useItems('facility')
   const { data: gallery } = useGallery()
   const { data: offers } = useOffers()
   const { data: testimonials } = useItems('testimonial')
-  const { data: eventVenues } = useEventVenues()
+  const { data: eventVenues, isLoading: venuesLoading } = useEventVenues()
 
   const rooms = (featured?.length ? featured : allRooms)?.slice(0, 3) ?? []
+  const roomsLoading = featuredLoading || allRoomsLoading
   const banner = hero?.banner_images?.[0]
   const roomsBackdrop = rooms[0]?.main_image
   const diningImg = restaurant?.images?.[0]
@@ -120,15 +130,17 @@ export default function Home() {
         </Container>
       </section>
 
-      <Section tone="sand">
-        {rooms.length ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {rooms.map((r) => <RoomCard key={r.id} room={r} />)}
-          </div>
-        ) : (
-          <Pending what="Room categories" />
-        )}
-      </Section>
+      {(roomsLoading || rooms.length > 0) && (
+        <Section tone="sand">
+          {rooms.length ? (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {rooms.map((r) => <RoomCard key={r.id} room={r} />)}
+            </div>
+          ) : (
+            <SkeletonCards count={3} />
+          )}
+        </Section>
+      )}
 
       <Section>
         <div className="grid items-center gap-12 lg:grid-cols-2">
@@ -146,32 +158,34 @@ export default function Home() {
         </div>
       </Section>
 
-      <Section tone="sand">
-        <Heading
-          eyebrow="Hospitality & Comfort"
-          title="Facilities & Services"
-          desc="Everything you need for a seamless, relaxing stay in Akyem Tafo."
-          center
-        />
-        {facilities?.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {facilities.slice(0, 8).map((f) => (
-              <div key={f.id} className="flex gap-3 rounded-xl border border-sand bg-white p-5 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
-                <Check className="mt-0.5 h-5 w-5 shrink-0 text-gold-500" />
-                <div>
-                  <h3 className="font-sans text-base font-semibold text-forest-800">{f.title}</h3>
-                  {f.body && <p className="mt-1 line-clamp-2 text-sm text-[#5b665f]">{f.body}</p>}
+      {(facilitiesLoading || !!facilities?.length) && (
+        <Section tone="sand">
+          <Heading
+            eyebrow="Hospitality & Comfort"
+            title="Facilities & Services"
+            desc="Everything you need for a seamless, relaxing stay in Akyem Tafo."
+            center
+          />
+          {facilities?.length ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {facilities.slice(0, 8).map((f) => (
+                <div key={f.id} className="flex gap-3 rounded-xl border border-sand bg-white p-5 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+                  <Check className="mt-0.5 h-5 w-5 shrink-0 text-gold-500" />
+                  <div>
+                    <h3 className="font-sans text-base font-semibold text-forest-800">{f.title}</h3>
+                    {f.body && <p className="mt-1 line-clamp-2 text-sm text-[#5b665f]">{f.body}</p>}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
+          ) : (
+            <SkeletonCards count={4} cols="sm:grid-cols-2 lg:grid-cols-4" />
+          )}
+          <div className="mt-8 text-center">
+            <Button asChild variant="outline"><Link to="/facilities">All facilities</Link></Button>
           </div>
-        ) : (
-          <Pending what="Facilities" />
-        )}
-        <div className="mt-8 text-center">
-          <Button asChild variant="outline"><Link to="/facilities">All facilities</Link></Button>
-        </div>
-      </Section>
+        </Section>
+      )}
 
       <Section tone="sand">
         <Heading
@@ -183,9 +197,9 @@ export default function Home() {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {eventVenues.map((venue: any) => <EventVenueCard key={venue.id} venue={venue} />)}
           </div>
-        ) : (
-          <Pending what="Event venues" />
-        )}
+        ) : venuesLoading ? (
+          <SkeletonCards count={3} />
+        ) : null}
         <div className="mt-8 text-center">
           <Button asChild variant="outline"><Link to="/events">Explore event details <ArrowRight className="h-4 w-4" /></Link></Button>
         </div>
