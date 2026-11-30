@@ -1,0 +1,58 @@
+services:
+  - type: web
+    name: new-leaders-hotel-api
+    runtime: python
+    region: oregon
+    plan: starter          # $7/mo — always on, no cold starts
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 2
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: PUBLIC_BASE_URL
+        value: https://api.newleadershotelandeventcentre.com
+      - key: SERVE_FRONTEND
+        value: "false"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: RUN_SCHEDULER
+        value: "true"
+      - key: STORAGE_BACKEND
+        value: cloudinary
+      - key: CORS_ORIGINS
+        value: https://newleadershotelandeventcentre.com,https://www.newleadershotelandeventcentre.com,https://new.newleadershotelandeventcentre.com
+      - key: FRONTEND_DIST
+        value: ../frontend/dist
+      # ── Secrets: set these in Render Dashboard → Environment ──
+      - key: JWT_SECRET
+        sync: false
+      - key: MONGODB_URL
+        sync: false
+      - key: MONGODB_DATABASE
+        value: new_leaders_hotel
+      - key: CLOUDINARY_CLOUD_NAME
+        value: new-leaders-hotel
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: PAYSTACK_BASE_URL
+        value: https://api.paystack.co
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        value: "New Leaders Hotel <bookings@newleadershotelandeventcentre.com>"
+      - key: REDIS_URL
+        sync: false
