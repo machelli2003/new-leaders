@@ -165,12 +165,13 @@ export function RoomDetail() {
                   {r.default_rate_minor ? (
                     <div className="text-sm text-[#5b665f]">
                       Starting from <span className="text-2xl font-semibold text-forest-800">{money(r.default_rate_minor)}</span> <span>/ night</span>
+                      <span className="ml-2 text-xs text-[#7a847e]">(Taxes included)</span>
                     </div>
                   ) : null}
                   <Button asChild variant="gold" size="lg" className="min-w-[220px] px-10">
                     <Link to="/booking/search">Book Your Stay</Link>
                   </Button>
-                  <p className="text-xs text-[#7a847e]">Final price depends on your dates; seasonal rates and taxes are calculated at booking.</p>
+                  <p className="text-xs text-[#7a847e]">All room rates are tax-inclusive. Final price depends on your dates and any seasonal rates.</p>
                 </div>
 
                 {r.full_description && (

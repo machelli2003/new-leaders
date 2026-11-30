@@ -56,7 +56,7 @@ export function BookingSearch() {
                   <div><h2 className="text-2xl font-semibold text-forest-800"><Link to={`/rooms/${c.slug}`} className="hover:underline">{c.name}</Link></h2><p className="mt-1 line-clamp-2 text-sm text-[#4b5750]">{c.short_description}</p>
                     <p className="mt-1 text-xs text-[#7a847e]">Up to {c.max_occupancy} guests{c.bed_configuration ? ` · ${c.bed_configuration}` : ''}</p></div>
                   <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div>{c.per_room_total_minor != null ? <><div className="text-xl font-semibold text-forest-800">{money(c.per_room_total_minor, c.currency)}</div><div className="text-xs text-[#7a847e]">per room for {c.nights} night{c.nights === 1 ? '' : 's'} (avg {money(c.avg_nightly_minor, c.currency)}/night, before taxes & fees)</div></> : <span className="text-sm text-[#7a847e]">Price unavailable</span>}</div>
+                    <div>{c.per_room_total_minor != null ? <><div className="text-xl font-semibold text-forest-800">{money(c.per_room_total_minor, c.currency)}</div><div className="text-xs text-[#7a847e]">per room for {c.nights} night{c.nights === 1 ? '' : 's'} (avg {money(c.avg_nightly_minor, c.currency)}/night, taxes included)</div></> : <span className="text-sm text-[#7a847e]">Price unavailable</span>}</div>
                     {c.available_rooms === 0 ? <span className="rounded bg-stone-200 px-3 py-1.5 text-sm">Sold out</span> :
                       <div className="flex items-center gap-2"><span className="text-xs text-[#7a847e]">{c.available_rooms <= 3 ? `Only ${c.available_rooms} left` : ''}</span>
                         <Select aria-label={`Rooms of ${c.name}`} className="w-24" value={qty[c.category_id] ?? 0} onChange={(e) => setQty({ ...qty, [c.category_id]: Number(e.target.value) })}>{Array.from({ length: Math.min(c.available_rooms, 5) + 1 }, (_, i) => <option key={i} value={i}>{i === 0 ? 'Select' : `${i} room${i > 1 ? 's' : ''}`}</option>)}</Select></div>}
@@ -65,7 +65,7 @@ export function BookingSearch() {
           <aside><Card className="sticky top-28 space-y-3 border-sand bg-white p-5"><h2 className="text-2xl font-semibold text-forest-800">Your selection</h2>
             {picks.length ? <ul className="space-y-1 text-sm">{picks.map((c) => <li key={c.category_id} className="flex justify-between"><span>{qty[c.category_id]} × {c.name}</span><span>{money(c.per_room_total_minor * qty[c.category_id], c.currency)}</span></li>)}</ul> : <p className="text-sm text-[#7a847e]">Select at least one room.</p>}
             {wanted > 1 && total !== wanted && total > 0 && <p className="rounded bg-amber-50 p-2 text-xs text-amber-800">You searched for {wanted} rooms but selected {total}.</p>}
-            <p className="text-xs text-[#7a847e]">Taxes, fees and any promo code are calculated on the next step.</p>
+            <p className="text-xs text-[#7a847e]">All room rates include taxes. Any promo code is applied on the next step.</p>
             <Button variant="gold" size="lg" className="w-full" disabled={!total || total > 5} onClick={go}>Continue</Button></Card></aside>
         </div>}
     </Container></>)
@@ -139,7 +139,7 @@ export function Checkout() {
             <Row l="Accommodation" v={money(q.accommodation_minor, q.currency)} />
             {q.extra_guest_minor > 0 && <Row l="Additional guests" v={money(q.extra_guest_minor, q.currency)} />}
             {q.discount?.amount_minor > 0 && <Row l={`Discount (${q.discount.code})`} v={`− ${money(q.discount.amount_minor, q.currency)}`} />}
-            {q.taxes.map((t: any) => <Row key={t.name} l={t.name} v={money(t.amount_minor, q.currency)} />)}
+            {q.taxes.length > 0 ? q.taxes.map((t: any) => <Row key={t.name} l={t.name} v={money(t.amount_minor, q.currency)} />) : <Row l="Taxes" v="Included" />}
             <div className="flex justify-between border-t border-sand pt-2 text-base font-semibold text-forest-800"><span>Total</span><span>{money(q.total_minor, q.currency)}</span></div></div>
           <div className="flex gap-2"><Input placeholder="Promo code" value={promoInput} onChange={(e) => setPromoInput(e.target.value)} aria-label="Promo code" /><Button type="button" variant="outline" onClick={() => setPromo(promoInput.trim())}>Apply</Button></div>
           <Button type="submit" variant="gold" size="lg" className="w-full" loading={submit.isPending}>{pay === 'hotel' ? 'Confirm booking' : `Pay ${money(amountNow ?? q.total_minor, q.currency)}`}</Button>
