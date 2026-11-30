@@ -7,8 +7,8 @@ import { useSection, useSite } from './data'
 import { usePreview } from '@/lib/hooks'
 import { cn } from '@/lib/utils'
 
-const PRIMARY_NAV = [['/', 'Home'], ['/rooms', 'Rooms'], ['/restaurant', 'Dining'], ['/events', 'Events'], ['/contact', 'Contact']] as const
-const DISCOVER_NAV = [['/about', 'About the hotel'], ['/facilities', 'Facilities'], ['/gallery', 'Gallery'], ['/offers', 'Special offers']] as const
+const PRIMARY_NAV = [['/', 'Home'], ['/rooms', 'Rooms'], ['/restaurant', 'Restaurant & Bar'], ['/events', 'Events'], ['/contact', 'Contact']] as const
+const DISCOVER_NAV = [['/about', 'About the hotel'], ['/offers', 'Special offers']] as const
 
 export function Brand({ light, centered = false, showName = false }: { light?: boolean; centered?: boolean; showName?: boolean }) {
   const { data } = useSite()
@@ -118,13 +118,11 @@ export function PublicLayout() {
           </div>
         </div>
         {open && <nav id="site-menu" aria-label="Site menu" className={cn('absolute inset-x-0 top-full max-h-[calc(100vh-5rem)] overflow-y-auto border-t shadow-xl sm:max-h-[calc(100vh-6rem)]', homeOverlay ? 'border-white/15 bg-forest-900/95 text-white backdrop-blur-xl' : 'border-sand bg-ivory text-forest-800')}>
-          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-1 px-4 py-4 sm:px-7 md:grid-cols-3 lg:grid-cols-4">
+          <div className="mx-auto flex max-w-xs flex-col px-4 py-4 sm:px-7">
             {[...PRIMARY_NAV, ...DISCOVER_NAV].map(([to, label]) => <NavLink key={to} to={to} end={to === '/'} onClick={() => setOpen(false)} className={({ isActive }) => cn(
               'block px-3 py-3 text-sm font-medium transition-colors',
               homeOverlay ? isActive ? 'text-gold-300' : 'text-white/90 hover:bg-white/10 hover:text-white' : isActive ? 'text-gold-600' : 'text-forest-800 hover:bg-sand hover:text-gold-600',
             )}>{label}</NavLink>)}
-            <Link to="/booking/lookup" onClick={() => setOpen(false)} className={cn('block px-3 py-3 text-sm font-medium transition-colors', homeOverlay ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-forest-800 hover:bg-sand hover:text-gold-600')}>Find my booking</Link>
-            <Link to="/contact" onClick={() => setOpen(false)} className={cn('block px-3 py-3 text-sm font-medium transition-colors sm:hidden', homeOverlay ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-forest-800 hover:bg-sand hover:text-gold-600')}>Contact us</Link>
           </div>
         </nav>}
       </header>

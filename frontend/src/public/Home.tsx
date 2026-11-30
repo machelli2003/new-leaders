@@ -31,7 +31,7 @@ export default function Home() {
   const { data: testimonials } = useItems('testimonial')
   const { data: eventVenues, isLoading: venuesLoading } = useEventVenues()
 
-  const rooms = (featured?.length ? featured : allRooms)?.slice(0, 3) ?? []
+  const rooms = (featured?.length ? featured : allRooms)?.slice(0, 6) ?? []
   const roomsLoading = featuredLoading || allRoomsLoading
   const banner = hero?.banner_images?.[0]
   const roomsBackdrop = rooms[0]?.main_image
