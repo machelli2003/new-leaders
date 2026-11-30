@@ -1,6 +1,6 @@
 # Direct runtime requirements. Compile to requirements.txt with pip-tools and hashes.
 fastapi>=0.115
-uvicorn[standard]>=0.30
+uvicorn>=0.30
 pydantic>=2.8
 pydantic-settings>=2.4
 asyncpg>=0.29
