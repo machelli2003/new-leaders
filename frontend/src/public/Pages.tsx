@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Armchair, Baby, Bath, BedDouble, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Coffee, DoorOpen, Lock, Mail, MapPin, Phone, Ruler, Sparkles, Tv, Users, Wifi, Wind, Wine, X } from 'lucide-react'
+import { BedDouble, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Mail, MapPin, Phone, Ruler, Users, Wifi, Wind, X } from 'lucide-react'
 import { Img } from '@/components/Img'
 import { GallerySlideshow } from '@/components/Slideshow'
 import { Seo } from '@/components/Seo'
@@ -25,23 +25,33 @@ export function Rooms() {
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{q.data?.map((r) => <RoomCard key={r.id} room={r} shuffleImages />)}</div></QueryState></Section></>)
 }
 
-const AMENITY_ICONS: Array<[RegExp, typeof Check]> = [
-  [/tv|dstv|screen|television/i, Tv],
-  [/tea|coffee|kettle|espresso/i, Coffee],
-  [/bath|shower|toilet|washroom/i, Bath],
-  [/bed|mattress|pillow/i, BedDouble],
-  [/wifi|wi-fi|internet/i, Wifi],
-  [/air|ac|cool|fan|climate/i, Wind],
-  [/wardrobe|closet|cabinet/i, DoorOpen],
-  [/study|desk|table|chair|work/i, Armchair],
-  [/safe|lock|box|security/i, Lock],
-  [/mini\s?bar|fridge|refrigerator|drink/i, Wine],
-  [/crib|baby|child|family|extra mattress/i, Baby],
+const AMENITY_EMOJI: Array<[RegExp, string]> = [
+  [/tv|dstv|screen|television/i, '📺'],
+  [/tea|coffee|kettle|espresso/i, '☕'],
+  [/bath|shower|toilet|washroom/i, '🚿'],
+  [/hair\s?dryer|dryer/i, '💨'],
+  [/bed|mattress|pillow/i, '🛏️'],
+  [/wifi|wi-fi|internet/i, '📶'],
+  [/air|ac|cool|fan|climate/i, '❄️'],
+  [/wardrobe|closet|cabinet/i, '🚪'],
+  [/study|desk|table|chair|work/i, '🪑'],
+  [/safe|lock|box|security/i, '🔒'],
+  [/mini\s?bar|fridge|refrigerator|drink/i, '🍸'],
+  [/crib|baby|child|family|extra mattress/i, '👶'],
+  [/iron|ironing/i, '🧺'],
+  [/laundry|washing/i, '🧺'],
+  [/balcony|view|terrace/i, '🌅'],
+  [/pool|swim/i, '🏊'],
+  [/gym|fitness|exercise/i, '🏋️'],
+  [/spa|massage|sauna/i, '💆'],
+  [/parking|car/i, '🚗'],
+  [/phone|telephone/i, '📞'],
+  [/microwave|oven|kitchen/i, '🍳'],
 ]
 
-function amenityIcon(name: string) {
-  const match = AMENITY_ICONS.find(([re]) => re.test(name))
-  return match ? match[1] : Sparkles
+function amenityEmoji(name: string) {
+  const match = AMENITY_EMOJI.find(([re]) => re.test(name))
+  return match ? match[1] : '✨'
 }
 
 function RoomCarousel({ imgs, name }: { imgs: any[]; name: string }) {
@@ -53,7 +63,7 @@ function RoomCarousel({ imgs, name }: { imgs: any[]; name: string }) {
   const nextIdx = (active + 1) % imgs.length
 
   return (
-    <div className="relative w-full overflow-hidden bg-neutral-900">
+    <div className="relative w-full overflow-hidden bg-neutral-900 pt-20 sm:pt-24">
       <div className="flex h-[320px] items-stretch gap-1 sm:h-[430px] lg:h-[500px]">
         {imgs.length > 2 && (
           <button
@@ -136,7 +146,7 @@ export function RoomDetail() {
                 <div className="space-y-4">
                   <h1 className="text-4xl font-semibold text-forest-800 sm:text-5xl">{r.name}</h1>
                   {r.is_sample && <p className="inline-block rounded bg-amber-100 px-3 py-1 text-xs text-amber-900">Sample data: not confirmed hotel information.</p>}
-                  {r.short_description && <p className="text-base text-[#5b665f]">{r.short_description}</p>}
+                  {r.short_description && <p className="text-base italic text-[#5b665f]">{r.short_description}</p>}
 
                   <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-sand pb-6 pt-2 text-sm text-[#38443d]">
                     {r.room_size_sqm && (
@@ -173,15 +183,12 @@ export function RoomDetail() {
                   <div className="border-t border-sand pt-8">
                     <h2 className="mb-6 text-2xl font-semibold text-forest-800 sm:text-3xl">Room Amenities</h2>
                     <ul className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
-                      {roomAmenities.map((a: any) => {
-                        const Icon = amenityIcon(a.name ?? '')
-                        return (
-                          <li key={a.id} className="flex items-center gap-3 text-sm text-[#38443d]">
-                            <Icon className="h-5 w-5 shrink-0 text-gold-500" strokeWidth={1.6} />
-                            <span>{a.name}</span>
-                          </li>
-                        )
-                      })}
+                      {roomAmenities.map((a: any) => (
+                        <li key={a.id} className="flex items-center gap-3 text-sm text-[#38443d]">
+                          <span className="text-xl leading-none" aria-hidden="true">{amenityEmoji(a.name ?? '')}</span>
+                          <span>{a.name}</span>
+                        </li>
+                      ))}
                     </ul>
                   </div>
                 )}
@@ -190,15 +197,12 @@ export function RoomDetail() {
                   <div className="pt-2">
                     <h2 className="mb-5 text-2xl font-semibold text-forest-800 sm:text-3xl">Family-friendly Amenities</h2>
                     <div className="grid gap-4 sm:grid-cols-2">
-                      {familyAmenities.map((a: any) => {
-                        const Icon = amenityIcon(a.name ?? '')
-                        return (
-                          <div key={a.id} className="flex items-center gap-3 rounded-lg bg-sand/70 px-5 py-4 text-sm text-[#38443d]">
-                            <Icon className="h-5 w-5 shrink-0 text-gold-500" strokeWidth={1.6} />
-                            <span>{a.name}</span>
-                          </div>
-                        )
-                      })}
+                      {familyAmenities.map((a: any) => (
+                        <div key={a.id} className="flex items-center gap-3 rounded-lg bg-sand/70 px-5 py-4 text-sm text-[#38443d]">
+                          <span className="text-xl leading-none" aria-hidden="true">{amenityEmoji(a.name ?? '')}</span>
+                          <span>{a.name}</span>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}
