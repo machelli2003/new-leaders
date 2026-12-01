@@ -61,7 +61,7 @@ export default function Home() {
         <Container className="relative z-30 flex flex-1 flex-col justify-end pb-24 pt-36 sm:pb-28 sm:pt-40">
           <div className="animate-fade-up max-w-4xl">
             <h1 className="max-w-4xl font-display text-4xl font-normal leading-tight tracking-tight sm:text-5xl">
-              {hero?.headline ?? 'A warm welcome in Akyem Tafo'}
+              {hero?.headline ?? 'A warm welcome to Akyem Tafo'}
             </h1>
           </div>
         </Container>
