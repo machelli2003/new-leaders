@@ -53,7 +53,7 @@ export default function Home() {
           referrerPolicy="strict-origin-when-cross-origin"
           onLoad={() => setVideoLoaded(true)}
           className={`pointer-events-none absolute left-1/2 top-1/2 z-10 max-w-none -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 ${videoLoaded ? 'opacity-100' : 'opacity-0'}`}
-          style={{ width: 'max(100%, 177.78vh)', height: 'max(100%, 56.25vw)' }}
+          style={{ width: 'max(135%, 240vh)', height: 'max(135%, 75.94vw)' }}
         />
         <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-r from-black/50 via-black/20 to-transparent" aria-hidden />
         <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-black/35 via-transparent to-transparent" aria-hidden />
