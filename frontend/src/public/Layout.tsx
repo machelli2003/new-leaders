@@ -109,7 +109,7 @@ export function PublicLayout() {
           <div className={cn('relative z-10 flex min-w-0 items-center justify-end gap-2 sm:gap-4 lg:gap-6', homeOverlay ? 'text-white' : 'text-forest-800')}>
             <Link to="/contact" className="hidden text-xs font-medium uppercase tracking-[0.08em] transition-colors hover:text-gold-300 md:inline-flex lg:text-sm">Contact us</Link>
             <span aria-hidden="true" className={cn('hidden h-5 w-px lg:block', homeOverlay ? 'bg-white/50' : 'bg-forest-800/35')} />
-            <Link to="/book" className="inline-flex h-10 items-center justify-center border border-[#b19a79] bg-[#8e7958] px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#786443] sm:h-12 sm:px-6 sm:text-xs">
+            <Link to="/book" className="inline-flex h-10 items-center justify-center border border-gold-400 bg-gold-500 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-gold-600 sm:h-12 sm:px-6 sm:text-xs">
               Reserve
             </Link>
           </div>

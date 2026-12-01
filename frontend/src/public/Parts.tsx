@@ -125,7 +125,7 @@ export function RoomCard({ room, shuffleImages = false }: { room: any; shuffleIm
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#5b665f]"><span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />Up to {room.max_occupancy} guests</span>{room.bed_configuration && <span className="flex items-center gap-1"><BedDouble className="h-3.5 w-3.5" />{room.bed_configuration}</span>}</div>
         <div className="flex items-center justify-between border-t border-sand pt-3">
           <div>{room.default_rate_minor ? <><span className="text-[11px] uppercase text-[#7a847e]">From</span><div className="text-lg font-semibold text-forest-800">{money(room.default_rate_minor)}<span className="text-xs font-normal text-[#7a847e]"> / night</span></div></> : <span className="text-sm text-[#7a847e]">Rate on request</span>}</div>
-          <Button asChild variant="outline" size="sm"><Link to={`/rooms/${room.slug}`}>Details <ArrowRight className="h-3.5 w-3.5" /></Link></Button>
+          <Button asChild variant="default" size="sm"><Link to={`/rooms/${room.slug}`}>Details <ArrowRight className="h-3.5 w-3.5" /></Link></Button>
         </div>
       </div>
     </Card>
@@ -149,7 +149,7 @@ export function EventVenueCard({ venue }: { venue: any }) {
         </div>
         <div className="flex items-center justify-between border-t border-sand pt-3">
           <div><span className="text-[11px] uppercase text-[#7a847e]">From</span><div className="text-lg font-semibold text-forest-800">{money(venue.daily_rate_minor ?? venue.hourly_rate_minor)}<span className="text-xs font-normal text-[#7a847e]"> / day</span></div></div>
-          <Button asChild variant="outline" size="sm"><Link to={bookingPath}>Book venue <ArrowRight className="h-3.5 w-3.5" /></Link></Button>
+          <Button asChild variant="default" size="sm"><Link to={bookingPath}>Book venue <ArrowRight className="h-3.5 w-3.5" /></Link></Button>
         </div>
       </div>
     </Card>

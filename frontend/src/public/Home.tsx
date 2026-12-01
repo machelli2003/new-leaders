@@ -74,7 +74,7 @@ export default function Home() {
             <p className="mt-1 text-sm text-[#5b665f]">Choose what you would like to book.</p>
           </div>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Button asChild variant="outline" size="lg" className="w-full border-forest-700 text-forest-800 sm:w-auto">
+            <Button asChild variant="default" size="lg" className="w-full sm:w-auto">
               <Link to="/booking/search"><BedDouble className="h-4 w-4" />Book a room</Link>
             </Button>
             <Button asChild variant="gold" size="lg" className="w-full sm:w-auto">
@@ -101,7 +101,7 @@ export default function Home() {
                       </p>
                     )}
                   </div>
-                  <Button asChild variant="outline" size="sm" className="mt-4 self-start">
+                  <Button asChild variant="default" size="sm" className="mt-4 self-start">
                     <Link to="/offers">View Offer <ArrowRight className="h-3.5 w-3.5" /></Link>
                   </Button>
                 </div>
