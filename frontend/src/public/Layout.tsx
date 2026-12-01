@@ -19,14 +19,14 @@ export function Brand({ light, centered = false, showName = false }: { light?: b
     ? [centeredNameParts[2], p?.branch_name?.replace(/\s+Branch$/i, '')].filter(Boolean).join(' · ')
     : p?.branch_name
   return (
-    <Link to="/" className={cn('flex items-center gap-3', centered && 'absolute left-1/2 top-1/2 z-0 w-max max-w-[32vw] -translate-x-1/2 -translate-y-1/2 flex-col justify-center gap-0 text-center sm:max-w-[280px]')} aria-label={`${p?.name ?? 'New Leaders Hotel'} home`}>
+    <Link to="/" className={cn('flex items-center gap-3', centered && 'absolute left-1/2 top-1/2 z-0 w-max max-w-[50vw] -translate-x-1/2 -translate-y-1/2 flex-col justify-center gap-0 text-center sm:max-w-[380px]')} aria-label={`${p?.name ?? 'New Leaders Hotel'} home`}>
       {centered ? (
         <>
           {!showName && p?.logo_image && (
             <Img
               media={p.logo_image}
               eager
-              className="h-14 w-auto max-w-[260px] object-contain sm:h-16 sm:max-w-[300px]"
+              className="h-20 w-auto max-w-[300px] object-contain sm:h-24 sm:max-w-[360px] md:h-28"
             />
           )}
           {showName && (
@@ -41,7 +41,7 @@ export function Brand({ light, centered = false, showName = false }: { light?: b
         </>
       ) : (
         <>
-          {p?.logo_image && <Img media={p.logo_image} eager className="h-10 w-auto max-w-[120px] object-contain" />}
+          {p?.logo_image && <Img media={p.logo_image} eager className="h-14 w-auto max-w-[160px] object-contain" />}
           <span className={cn('text-xl font-serif font-semibold leading-tight', light ? 'text-white' : 'text-forest-800')}>{brandName}
             {branchName && <span className={cn('block truncate font-sans text-[10px] font-medium uppercase tracking-[0.18em]', light ? 'text-gold-300' : 'text-gold-500')}>{branchName}</span>}</span>
         </>
@@ -100,7 +100,7 @@ export function PublicLayout() {
           ? cn('fixed inset-x-0 top-0', homeOverlay ? 'bg-transparent shadow-none' : 'bg-ivory/95 shadow-md backdrop-blur-xl')
           : 'sticky top-0 bg-ivory/95 shadow-sm backdrop-blur-xl',
       )}>
-        <div className="relative mx-auto flex h-20 w-full items-center justify-between px-4 sm:h-24 sm:px-7 lg:px-9">
+        <div className="relative mx-auto flex h-24 w-full items-center justify-between px-4 sm:h-28 sm:px-7 lg:px-9">
           <button type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls={open ? 'site-menu' : undefined} onClick={() => setOpen((value) => !value)} className={cn('relative z-10 inline-flex w-fit items-center gap-2 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors', homeOverlay ? 'text-white hover:text-gold-300' : 'text-forest-800 hover:text-gold-600')}>
             {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             <span>{open ? 'Close' : 'Menu'}</span>
