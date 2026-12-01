@@ -26,10 +26,7 @@ export function Brand({ light, centered = false, showName = false }: { light?: b
             <Img
               media={p.logo_image}
               eager
-              className={cn(
-                'h-14 w-auto max-w-[260px] object-contain drop-shadow-[0_2px_3px_rgba(0,0,0,0.55)] sm:h-16 sm:max-w-[300px]',
-                light && 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.75)]'
-              )}
+              className="h-14 w-auto max-w-[260px] object-contain sm:h-16 sm:max-w-[300px]"
             />
           )}
           {showName && (
