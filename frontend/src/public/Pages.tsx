@@ -125,11 +125,22 @@ function RoomCarousel({ imgs, name }: { imgs: any[]; name: string }) {
   )
 }
 
+function uniqueMedia(main: any, gallery?: any[]) {
+  const seen = new Set<string>()
+  return [main, ...(gallery ?? [])].filter((m) => {
+    if (!m) return false
+    const key = m.id ?? m.url
+    if (key && seen.has(key)) return false
+    if (key) seen.add(key)
+    return true
+  })
+}
+
 export function RoomDetail() {
   const { slug = '' } = useParams()
   const q = useRoom(slug)
   const r = q.data
-  const imgs = r ? [r.main_image, ...(r.gallery_images ?? [])].filter(Boolean) : []
+  const imgs = r ? uniqueMedia(r.main_image, r.gallery_images) : []
   const amenities: any[] = r?.amenities ?? []
   const familyAmenities = amenities.filter((a) => /crib|baby|child|family|extra mattress/i.test(a.name ?? ''))
   const roomAmenities = amenities.filter((a) => !/crib|baby|child|family|extra mattress/i.test(a.name ?? ''))
@@ -269,6 +280,81 @@ export function Events() {
       </div>
     </Section>
   </>)
+}
+
+const DEFAULT_VENUE_AMENITIES = [
+  { id: 'ac', name: 'Air Conditioning' },
+  { id: 'wifi', name: 'Free High-Speed Wi-Fi' },
+  { id: 'seating', name: 'Flexible Seating & Tables' },
+  { id: 'audio', name: 'Audio & Presentation Ready' },
+  { id: 'parking', name: 'On-Site Guest Parking' },
+  { id: 'catering', name: 'Catering & Refreshments (On Request)' },
+]
+
+export function EventVenueDetail() {
+  const { slug = '' } = useParams()
+  const venues = useEventVenues()
+  const v = venues.data?.find((item: any) => item.slug === slug || item.id === slug)
+  const imgs = v ? uniqueMedia(v.main_image, v.gallery_images) : []
+  const venueAmenities: any[] = v?.amenities?.length ? v.amenities : DEFAULT_VENUE_AMENITIES
+  const rate = v?.daily_rate_minor ?? v?.hourly_rate_minor
+
+  return (
+    <>
+      <Seo title={v?.name?.trim()} description={v?.description} path={`/events/${slug}`} />
+      <QueryState q={venues as any} empty={{ show: !venues.isLoading && !v, text: 'Event venue not found.' }}>
+        {v && (
+          <>
+            <RoomCarousel imgs={imgs} name={v.name.trim()} />
+            <Section>
+              <div className="mx-auto max-w-4xl space-y-10">
+                <div className="space-y-4">
+                  <h1 className="text-4xl font-semibold text-forest-800 sm:text-5xl">{v.name.trim()}</h1>
+
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-sand pb-6 pt-2 text-sm text-[#38443d]">
+                    <span className="flex items-center gap-2"><Users className="h-4 w-4 text-forest-800" />Up to {v.capacity} Guests</span>
+                    <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-forest-800" />{v.opening_time} – {v.closing_time}</span>
+                    <span className="flex items-center gap-2"><Wifi className="h-4 w-4 text-forest-800" />Free Wi-Fi</span>
+                    <span className="flex items-center gap-2"><Wind className="h-4 w-4 text-forest-800" />Air Conditioning</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-center gap-3 text-center">
+                  {rate ? (
+                    <div className="text-sm text-[#5b665f]">
+                      Starting from <span className="text-2xl font-semibold text-forest-800">{money(rate)}</span> <span>/ day</span>
+                    </div>
+                  ) : null}
+                  <Button asChild variant="gold" size="lg" className="min-w-[220px] px-10">
+                    <Link to={`/events/book?venue=${encodeURIComponent(v.id)}`}>Book This Venue</Link>
+                  </Button>
+                  <p className="text-xs text-[#7a847e]">Fixed daily hire rate. Applicable taxes are shown at booking.</p>
+                </div>
+
+                {v.description && (
+                  <div className="text-[15px] leading-relaxed text-[#38443d]">
+                    <Prose text={v.description} />
+                  </div>
+                )}
+
+                <div className="border-t border-sand pt-8">
+                  <h2 className="mb-6 text-2xl font-semibold text-forest-800 sm:text-3xl">Venue Amenities</h2>
+                  <ul className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
+                    {venueAmenities.map((a: any) => (
+                      <li key={a.id ?? a.name} className="flex items-center gap-3 text-sm text-[#38443d]">
+                        <span className="text-xl leading-none" aria-hidden="true">{amenityEmoji(a.name ?? '')}</span>
+                        <span>{a.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </Section>
+          </>
+        )}
+      </QueryState>
+    </>
+  )
 }
 
 export function Gallery() {

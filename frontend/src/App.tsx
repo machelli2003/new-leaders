@@ -4,7 +4,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { RequireAuth } from '@/lib/auth'
 import { PublicLayout } from '@/public/Layout'
 import Home from '@/public/Home'
-import { About, Rooms, RoomDetail, Facilities, Restaurant, Events, Gallery, Offers, Contact, FAQ, Policy } from '@/public/Pages'
+import { About, Rooms, RoomDetail, Facilities, Restaurant, Events, EventVenueDetail, Gallery, Offers, Contact, FAQ, Policy } from '@/public/Pages'
 import { BookingSearch, Checkout, BookingLookup, BookingManage, GuestPasswordReset, PaymentSuccess, PaymentFailed } from '@/public/Booking'
 import { EventBooking } from '@/public/EventBooking'
 import { BookingHub } from '@/public/BookingHub'
@@ -66,6 +66,7 @@ export default function App() {
           <Route path="restaurant" element={<Restaurant />} />
           <Route path="events" element={<Events />} />
           <Route path="events/book" element={<EventBooking />} />
+          <Route path="events/:slug" element={<EventVenueDetail />} />
           <Route path="gallery" element={<Gallery />} />
           <Route path="offers" element={<Offers />} />
           <Route path="contact" element={<Contact />} />

@@ -133,11 +133,11 @@ export function RoomCard({ room, shuffleImages = false }: { room: any; shuffleIm
 }
 
 export function EventVenueCard({ venue }: { venue: any }) {
-  const bookingPath = `/events/book?venue=${encodeURIComponent(venue.id)}`
+  const detailPath = `/events/${encodeURIComponent(venue.slug ?? venue.id)}`
 
   return (
     <Card className="group overflow-hidden border-sand bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-      <Link to={bookingPath} className="relative block aspect-[4/3] overflow-hidden">
+      <Link to={detailPath} className="relative block aspect-[4/3] overflow-hidden">
         <Img media={venue.main_image} className="absolute inset-0 h-full w-full" sizes="(min-width:1024px) 33vw, 100vw" label={venue.name} />
       </Link>
       <div className="space-y-3 p-5">
@@ -149,7 +149,7 @@ export function EventVenueCard({ venue }: { venue: any }) {
         </div>
         <div className="flex items-center justify-between border-t border-sand pt-3">
           <div><span className="text-[11px] uppercase text-[#7a847e]">From</span><div className="text-lg font-semibold text-forest-800">{money(venue.daily_rate_minor ?? venue.hourly_rate_minor)}<span className="text-xs font-normal text-[#7a847e]"> / day</span></div></div>
-          <Button asChild variant="default" size="sm"><Link to={bookingPath}>Book venue <ArrowRight className="h-3.5 w-3.5" /></Link></Button>
+          <Button asChild variant="default" size="sm"><Link to={detailPath}>Details <ArrowRight className="h-3.5 w-3.5" /></Link></Button>
         </div>
       </div>
     </Card>
