@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Bell, BedDouble, BookOpen, CalendarDays, ChevronLeft, ClipboardList, CreditCard, DoorOpen, FileBarChart, Globe, Image, LayoutDashboard, LogOut, Menu, Moon, Receipt, Search, Settings, Sparkles, Sun, Tag, Users, UserCog, ScrollText, Wand2, Wrench, type LucideIcon } from 'lucide-react'
+import type { IconType as LucideIcon } from 'react-icons'
+import { LuBedDouble as BedDouble, LuBell as Bell, LuBookOpen as BookOpen, LuCalendarDays as CalendarDays, LuChevronLeft as ChevronLeft, LuClipboardList as ClipboardList, LuCreditCard as CreditCard, LuDoorOpen as DoorOpen, LuFileSpreadsheet as FileBarChart, LuGlobe as Globe, LuImage as Image, LuLayoutDashboard as LayoutDashboard, LuLogOut as LogOut, LuMenu as Menu, LuMoon as Moon, LuReceipt as Receipt, LuScrollText as ScrollText, LuSearch as Search, LuSettings as Settings, LuSparkles as Sparkles, LuSun as Sun, LuTag as Tag, LuUserCog as UserCog, LuUsers as Users, LuWand as Wand2, LuWrench as Wrench } from 'react-icons/lu'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/lib/auth'
 import { api } from '@/lib/api'

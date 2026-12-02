@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { ShieldCheck } from 'lucide-react'
+import { LuShieldCheck as ShieldCheck } from 'react-icons/lu'
 import { useAuth } from '@/lib/auth'
 import { api, errMsg, setAccessToken } from '@/lib/api'
 import { Button } from '@/components/ui/button'

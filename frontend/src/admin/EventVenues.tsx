@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { LuPlus as Plus } from 'react-icons/lu'
 import { api, errMsg } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { useAct, useGet } from '@/lib/hooks'

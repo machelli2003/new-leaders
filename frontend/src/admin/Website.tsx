@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ExternalLink, Plus, Trash2 } from 'lucide-react'
+import { LuExternalLink as ExternalLink, LuPlus as Plus, LuTrash2 as Trash2 } from 'react-icons/lu'
 import { api } from '@/lib/api'
 import { useAct, useGet } from '@/lib/hooks'
 import { SECTIONS, type FieldDef } from '@/lib/sections'

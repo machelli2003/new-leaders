@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Plus, Trash2 } from 'lucide-react'
+import { LuPlus as Plus, LuTrash2 as Trash2 } from 'react-icons/lu'
 import { toast } from 'sonner'
 import { api, errMsg } from '@/lib/api'
 import { useAuth } from '@/lib/auth'

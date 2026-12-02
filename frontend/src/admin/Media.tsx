@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { Upload } from 'lucide-react'
+import { LuUpload as Upload } from 'react-icons/lu'
 import { api, errMsg } from '@/lib/api'
 import { useAct, useGet } from '@/lib/hooks'
 import { useQueryClient } from '@tanstack/react-query'

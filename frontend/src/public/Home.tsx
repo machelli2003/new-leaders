@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BedDouble, CalendarDays, Check, Star } from 'lucide-react'
+import { LuArrowRight as ArrowRight, LuBedDouble as BedDouble, LuCalendarDays as CalendarDays, LuCheck as Check, LuStar as Star } from 'react-icons/lu'
 import { Button } from '@/components/ui/button'
 import { Img } from '@/components/Img'
 import { MediaPreview } from '@/components/MediaPreview'

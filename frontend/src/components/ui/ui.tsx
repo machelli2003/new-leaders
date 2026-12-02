@@ -1,6 +1,7 @@
 import { type HTMLAttributes, type ReactNode } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { AlertCircle, Inbox, Loader2, X } from 'lucide-react'
+import { FaCircleExclamation as AlertCircle, FaSpinner as Loader2 } from 'react-icons/fa6'
+import { LuInbox as Inbox, LuX as X } from 'react-icons/lu'
 import { cn, titleCase } from '@/lib/utils'
 import { Button } from './button'
 

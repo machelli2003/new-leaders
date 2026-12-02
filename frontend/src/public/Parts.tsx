@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, BedDouble, Clock, Users } from 'lucide-react'
+import { LuArrowRight as ArrowRight, LuBedDouble as BedDouble, LuClock as Clock, LuUsers as Users } from 'react-icons/lu'
 import { Img } from '@/components/Img'
 import { Button } from '@/components/ui/button'
 import { Field, Input, Select } from '@/components/ui/form'

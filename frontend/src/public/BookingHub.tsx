@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarDays, Clock3, Users } from 'lucide-react'
+import { LuArrowRight as ArrowRight, LuCalendarDays as CalendarDays, LuClock3 as Clock3, LuUsers as Users } from 'react-icons/lu'
 import { Img } from '@/components/Img'
 import { Seo } from '@/components/Seo'
 import { Button } from '@/components/ui/button'

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CheckCircle2, Circle } from 'lucide-react'
+import { FaCircleCheck as CheckCircle2, FaRegCircle as Circle } from 'react-icons/fa6'
 import { api } from '@/lib/api'
 import { useAct, useGet } from '@/lib/hooks'
 import { Button } from '@/components/ui/button'

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ImagePlus, X } from 'lucide-react'
+import { LuImagePlus as ImagePlus, LuX as X } from 'react-icons/lu'
 import { toast } from 'sonner'
 import { api, errMsg } from '@/lib/api'
 import { useGet } from '@/lib/hooks'

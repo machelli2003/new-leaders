@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import { LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight, LuPause as Pause, LuPlay as Play } from 'react-icons/lu'
 import { MediaPreview } from '@/components/MediaPreview'
 
 export function GallerySlideshow({

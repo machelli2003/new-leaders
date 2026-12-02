@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Menu, X, Phone, Mail, MapPin, Facebook, Instagram, Youtube, MessageCircle } from 'lucide-react'
+import { FaFacebook as Facebook, FaInstagram as Instagram, FaWhatsapp as MessageCircle, FaYoutube as Youtube } from 'react-icons/fa6'
+import { LuMail as Mail, LuMapPin as MapPin, LuMenu as Menu, LuPhone as Phone, LuX as X } from 'react-icons/lu'
 import { Img } from '@/components/Img'
 import { Seo } from '@/components/Seo'
 import { useSection, useSite } from './data'

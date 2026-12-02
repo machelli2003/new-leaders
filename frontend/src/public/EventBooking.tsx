@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { AlertTriangle, Loader2 } from 'lucide-react'
+import { FaSpinner as Loader2, FaTriangleExclamation as AlertTriangle } from 'react-icons/fa6'
 import { toast } from 'sonner'
 import { api, errMsg } from '@/lib/api'
 import { addDays, isoToday, money } from '@/lib/utils'

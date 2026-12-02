@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
+import { LuArrowDown as ArrowDown, LuArrowUp as ArrowUp, LuPlus as Plus, LuTrash2 as Trash2 } from 'react-icons/lu'
 import { api } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { useAct, useGet } from '@/lib/hooks'

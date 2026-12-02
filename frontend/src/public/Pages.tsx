@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { BedDouble, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Mail, MapPin, Phone, Ruler, Users, Wifi, Wind, X } from 'lucide-react'
+import { LuBedDouble as BedDouble, LuCheck as Check, LuChevronDown as ChevronDown, LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight, LuClock as Clock, LuMail as Mail, LuMapPin as MapPin, LuPhone as Phone, LuRuler as Ruler, LuUsers as Users, LuWifi as Wifi, LuWind as Wind, LuX as X } from 'react-icons/lu'
 import type { IconType } from 'react-icons'
 import { BiCloset } from 'react-icons/bi'
 import { FaBaby, FaBed, FaCar, FaDumbbell, FaHotTubPerson, FaLock, FaMicrophone, FaMugHot, FaPersonSwimming, FaPhone, FaShower, FaSpa, FaTemperatureHigh, FaTv, FaUtensils, FaWifi, FaWineGlass } from 'react-icons/fa6'
