@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { BedDouble, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Mail, MapPin, Phone, Ruler, Users, Wifi, Wind, X } from 'lucide-react'
+import type { IconType } from 'react-icons'
+import { BiCloset } from 'react-icons/bi'
+import { FaBaby, FaBed, FaCar, FaDumbbell, FaHotTubPerson, FaLock, FaMicrophone, FaMugHot, FaPersonSwimming, FaPhone, FaShower, FaSpa, FaTemperatureHigh, FaTv, FaUtensils, FaWifi, FaWineGlass } from 'react-icons/fa6'
+import { MdBalcony, MdDesk, MdDry, MdEventSeat, MdKitchen, MdLiveTv, MdLocalLaundryService, MdOutlineAutoAwesome } from 'react-icons/md'
+import { TbAirConditioning } from 'react-icons/tb'
 import { Img } from '@/components/Img'
 import { GallerySlideshow } from '@/components/Slideshow'
 import { Seo } from '@/components/Seo'
@@ -25,33 +30,38 @@ export function Rooms() {
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{q.data?.map((r) => <RoomCard key={r.id} room={r} shuffleImages />)}</div></QueryState></Section></>)
 }
 
-const AMENITY_EMOJI: Array<[RegExp, string]> = [
-  [/tv|dstv|screen|television/i, '📺'],
-  [/tea|coffee|kettle|espresso/i, '☕'],
-  [/bath|shower|toilet|washroom/i, '🚿'],
-  [/hair\s?dryer|dryer/i, '💨'],
-  [/bed|mattress|pillow/i, '🛏️'],
-  [/wifi|wi-fi|internet/i, '📶'],
-  [/air|ac|cool|fan|climate/i, '❄️'],
-  [/wardrobe|closet|cabinet/i, '🚪'],
-  [/study|desk|table|chair|work/i, '🪑'],
-  [/safe|lock|box|security/i, '🔒'],
-  [/mini\s?bar|fridge|refrigerator|drink/i, '🍸'],
-  [/crib|baby|child|family|extra mattress/i, '👶'],
-  [/iron|ironing/i, '🧺'],
-  [/laundry|washing/i, '🧺'],
-  [/balcony|view|terrace/i, '🌅'],
-  [/pool|swim/i, '🏊'],
-  [/gym|fitness|exercise/i, '🏋️'],
-  [/spa|massage|sauna/i, '💆'],
-  [/parking|car/i, '🚗'],
-  [/phone|telephone/i, '📞'],
-  [/microwave|oven|kitchen/i, '🍳'],
+const AMENITY_ICONS: Array<[RegExp, IconType]> = [
+  [/\bdstv\b/i, MdLiveTv],
+  [/\b(tv|screen|television)\b/i, FaTv],
+  [/tea|coffee|kettle|espresso/i, FaMugHot],
+  [/water\s*heater|hot\s*water/i, FaTemperatureHigh],
+  [/bath|shower|toilet|washroom/i, FaShower],
+  [/hair\s?dryer|dryer/i, MdDry],
+  [/bed|mattress|pillow/i, FaBed],
+  [/wi-?fi|internet/i, FaWifi],
+  [/\b(air\s*condition(er|ing)?|ac|cool(ing)?|fan|climate)\b/i, TbAirConditioning],
+  [/wardrobe|closet|cabinet/i, BiCloset],
+  [/study|desk|table|chair|work/i, MdDesk],
+  [/seating/i, MdEventSeat],
+  [/safe|lock|box|security/i, FaLock],
+  [/mini\s?bar|fridge|refrigerator|drink/i, FaWineGlass],
+  [/crib|baby|child|family|extra mattress/i, FaBaby],
+  [/iron|ironing|laundry|washing/i, MdLocalLaundryService],
+  [/balcony|view|terrace/i, MdBalcony],
+  [/pool|swim/i, FaPersonSwimming],
+  [/gym|fitness|exercise/i, FaDumbbell],
+  [/spa|massage|sauna/i, FaSpa],
+  [/jacuzzi|hot\s*tub/i, FaHotTubPerson],
+  [/parking|\bcar\b/i, FaCar],
+  [/audio|microphone|presentation/i, FaMicrophone],
+  [/catering|refreshments|dining/i, FaUtensils],
+  [/phone|telephone/i, FaPhone],
+  [/microwave|oven|kitchen/i, MdKitchen],
 ]
 
-function amenityEmoji(name: string) {
-  const match = AMENITY_EMOJI.find(([re]) => re.test(name))
-  return match ? match[1] : '✨'
+function amenityIcon(name: string): IconType {
+  const match = AMENITY_ICONS.find(([re]) => re.test(name))
+  return match ? match[1] : MdOutlineAutoAwesome
 }
 
 function RoomCarousel({ imgs, name }: { imgs: any[]; name: string }) {
@@ -195,12 +205,15 @@ export function RoomDetail() {
                   <div className="border-t border-sand pt-8">
                     <h2 className="mb-6 text-2xl font-semibold text-forest-800 sm:text-3xl">Room Amenities</h2>
                     <ul className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
-                      {roomAmenities.map((a: any) => (
-                        <li key={a.id} className="flex items-center gap-3 text-sm text-[#38443d]">
-                          <span className="text-xl leading-none" aria-hidden="true">{amenityEmoji(a.name ?? '')}</span>
-                          <span>{a.name}</span>
-                        </li>
-                      ))}
+                      {roomAmenities.map((a: any) => {
+                        const Icon = amenityIcon(a.name ?? '')
+                        return (
+                          <li key={a.id} className="flex items-center gap-3 text-sm text-[#38443d]">
+                            <Icon className="h-5 w-5 shrink-0 text-gold-500" aria-hidden="true" />
+                            <span>{a.name}</span>
+                          </li>
+                        )
+                      })}
                     </ul>
                   </div>
                 )}
@@ -209,12 +222,15 @@ export function RoomDetail() {
                   <div className="pt-2">
                     <h2 className="mb-5 text-2xl font-semibold text-forest-800 sm:text-3xl">Family-friendly Amenities</h2>
                     <div className="grid gap-4 sm:grid-cols-2">
-                      {familyAmenities.map((a: any) => (
-                        <div key={a.id} className="flex items-center gap-3 rounded-lg bg-sand/70 px-5 py-4 text-sm text-[#38443d]">
-                          <span className="text-xl leading-none" aria-hidden="true">{amenityEmoji(a.name ?? '')}</span>
-                          <span>{a.name}</span>
-                        </div>
-                      ))}
+                      {familyAmenities.map((a: any) => {
+                        const Icon = amenityIcon(a.name ?? '')
+                        return (
+                          <div key={a.id} className="flex items-center gap-3 rounded-lg bg-sand/70 px-5 py-4 text-sm text-[#38443d]">
+                            <Icon className="h-5 w-5 shrink-0 text-gold-500" aria-hidden="true" />
+                            <span>{a.name}</span>
+                          </div>
+                        )
+                      })}
                     </div>
                   </div>
                 )}
@@ -340,12 +356,15 @@ export function EventVenueDetail() {
                 <div className="border-t border-sand pt-8">
                   <h2 className="mb-6 text-2xl font-semibold text-forest-800 sm:text-3xl">Venue Amenities</h2>
                   <ul className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
-                    {venueAmenities.map((a: any) => (
-                      <li key={a.id ?? a.name} className="flex items-center gap-3 text-sm text-[#38443d]">
-                        <span className="text-xl leading-none" aria-hidden="true">{amenityEmoji(a.name ?? '')}</span>
-                        <span>{a.name}</span>
-                      </li>
-                    ))}
+                    {venueAmenities.map((a: any) => {
+                      const Icon = amenityIcon(a.name ?? '')
+                      return (
+                        <li key={a.id ?? a.name} className="flex items-center gap-3 text-sm text-[#38443d]">
+                          <Icon className="h-5 w-5 shrink-0 text-gold-500" aria-hidden="true" />
+                          <span>{a.name}</span>
+                        </li>
+                      )
+                    })}
                   </ul>
                 </div>
               </div>
