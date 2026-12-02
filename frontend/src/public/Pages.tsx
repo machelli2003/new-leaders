@@ -73,29 +73,29 @@ function RoomCarousel({ imgs, name }: { imgs: any[]; name: string }) {
   const nextIdx = (active + 1) % imgs.length
 
   return (
-    <div className="relative w-full overflow-hidden bg-sand/40">
-      <div className="flex h-[320px] items-stretch gap-2 sm:h-[430px] lg:h-[500px]">
+    <div className="relative w-full overflow-hidden bg-neutral-900">
+      <div className="flex h-[360px] items-center justify-center gap-1 sm:h-[440px] lg:h-[520px]">
         {imgs.length > 2 && (
           <button
             type="button"
             onClick={prev}
             aria-label="Previous photo"
-            className="relative hidden w-1/4 shrink-0 overflow-hidden opacity-85 transition-opacity hover:opacity-100 md:block"
+            className="hidden h-full shrink-0 overflow-hidden opacity-85 transition-opacity hover:opacity-100 md:block"
           >
-            <Img media={imgs[prevIdx]} eager className="h-full w-full object-contain" sizes="25vw" label={name} />
+            <Img media={imgs[prevIdx]} eager className="h-full w-auto object-contain" sizes="33vw" label={name} />
           </button>
         )}
-        <div className={`relative h-full overflow-hidden ${imgs.length > 2 ? 'w-full md:w-1/2' : imgs.length === 2 ? 'w-full md:w-3/4' : 'w-full'}`}>
-          <Img media={imgs[active]} eager className="h-full w-full object-contain" sizes="(min-width:768px) 60vw, 100vw" label={name} />
+        <div className="relative h-full shrink-0 overflow-hidden">
+          <Img media={imgs[active]} eager className="h-full w-auto max-w-full object-contain" sizes="(min-width:768px) 50vw, 100vw" label={name} />
         </div>
         {imgs.length > 1 && (
           <button
             type="button"
             onClick={next}
             aria-label="Next photo"
-            className={`relative hidden shrink-0 overflow-hidden opacity-85 transition-opacity hover:opacity-100 md:block ${imgs.length === 2 ? 'w-1/4' : 'w-1/4'}`}
+            className="hidden h-full shrink-0 overflow-hidden opacity-85 transition-opacity hover:opacity-100 md:block"
           >
-            <Img media={imgs[nextIdx]} eager className="h-full w-full object-contain" sizes="25vw" label={name} />
+            <Img media={imgs[nextIdx]} eager className="h-full w-auto object-contain" sizes="33vw" label={name} />
           </button>
         )}
       </div>
