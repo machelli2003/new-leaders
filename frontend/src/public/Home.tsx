@@ -4,7 +4,7 @@ import { LuArrowRight as ArrowRight, LuBedDouble as BedDouble, LuCalendarDays as
 import { Button } from '@/components/ui/button'
 import { Img } from '@/components/Img'
 import { MediaPreview } from '@/components/MediaPreview'
-import { Container, EventVenueCard, Heading, RoomCard, Reveal, Section } from './Parts'
+import { Container, EventVenueCard, Heading, Section } from './Parts'
 import { useEventVenues, useGallery, useItems, useOffers, useRooms, useSection } from './data'
 import { Seo } from '@/components/Seo'
 
@@ -23,18 +23,15 @@ export default function Home() {
   const hero = useSection('home.hero').data?.content
   const restaurant = useSection('restaurant').data?.content
   const events = useSection('events').data?.content
-  const { data: featured, isLoading: featuredLoading } = useRooms(true)
-  const { data: allRooms, isLoading: allRoomsLoading } = useRooms(false)
+  const { data: allRooms } = useRooms(false)
   const { data: facilities, isLoading: facilitiesLoading } = useItems('facility')
   const { data: gallery } = useGallery()
   const { data: offers } = useOffers()
   const { data: testimonials } = useItems('testimonial')
   const { data: eventVenues, isLoading: venuesLoading } = useEventVenues()
 
-  const rooms = (featured?.length ? featured : allRooms)?.slice(0, 6) ?? []
-  const roomsLoading = featuredLoading || allRoomsLoading
+  const bestRoom = allRooms?.find((r) => /luxurious/i.test(r.name)) ?? allRooms?.[0]
   const banner = hero?.banner_images?.[0]
-  const roomsBackdrop = rooms[0]?.main_image
   const diningImg = restaurant?.images?.[0]
   return (
     <>
@@ -111,36 +108,23 @@ export default function Home() {
         </Section>
       )}
 
-      <section className="relative isolate overflow-hidden bg-forest-900 py-24 text-center text-white">
-        {roomsBackdrop && (
-          <Img media={roomsBackdrop} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-40" sizes="100vw" />
-        )}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-forest-900/60 to-forest-900/85" aria-hidden />
-        <Container>
-          <Reveal>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-gold-300">Our Accommodation</p>
-            <h2 className="text-5xl font-semibold sm:text-6xl">Rooms & Suites</h2>
-            <p className="mx-auto mt-4 max-w-xl text-white/85">
-              Comfortable rooms with modern conveniences, cozy mattresses and city views. Contact our team for current room details and rates.
-            </p>
-            <Button asChild variant="gold" size="lg" className="mt-7">
-              <Link to="/rooms">Explore All Rooms</Link>
+      <Section tone="sand">
+        <div className="grid items-center gap-12 lg:grid-cols-2">
+          <div>
+            <Heading
+              eyebrow="Our Accommodation"
+              title="Rooms & Suites"
+              desc="Comfortable rooms with modern conveniences, cozy mattresses and city views. Contact our team for current room details and rates."
+            />
+            <Button asChild variant="gold" size="lg">
+              <Link to="/rooms">Explore Our Rooms <ArrowRight className="h-4 w-4" /></Link>
             </Button>
-          </Reveal>
-        </Container>
-      </section>
-
-      {(roomsLoading || rooms.length > 0) && (
-        <Section tone="sand">
-          {rooms.length ? (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {rooms.map((r) => <RoomCard key={r.id} room={r} />)}
-            </div>
-          ) : (
-            <SkeletonCards count={3} />
-          )}
-        </Section>
-      )}
+          </div>
+          <Link to="/rooms" className="block overflow-hidden rounded-2xl shadow-md">
+            <Img media={bestRoom?.main_image} className="aspect-[16/10] w-full object-cover transition-transform duration-500 hover:scale-[1.02]" label={bestRoom?.name ?? 'Rooms & Suites'} />
+          </Link>
+        </div>
+      </Section>
 
       <Section>
         <div className="grid items-center gap-12 lg:grid-cols-2">
