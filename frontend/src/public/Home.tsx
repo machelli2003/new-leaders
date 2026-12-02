@@ -108,23 +108,31 @@ export default function Home() {
         </Section>
       )}
 
-      <Section tone="sand">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          <div>
-            <Heading
-              eyebrow="Our Accommodation"
-              title="Rooms & Suites"
-              desc="Comfortable rooms with modern conveniences, cozy mattresses and city views. Contact our team for current room details and rates."
-            />
-            <Button asChild variant="gold" size="lg">
-              <Link to="/rooms">Explore Our Rooms <ArrowRight className="h-4 w-4" /></Link>
-            </Button>
+      <section className="relative isolate flex min-h-[520px] items-center overflow-hidden bg-neutral-900 py-24 text-center text-white sm:min-h-[600px] sm:py-32">
+        {bestRoom?.main_image && (
+          <Img media={bestRoom.main_image} className="absolute inset-0 -z-10 h-full w-full object-cover" sizes="100vw" label={bestRoom.name} />
+        )}
+        <div className="absolute inset-0 -z-10 bg-black/45" aria-hidden />
+        <Container>
+          <div className="mx-auto max-w-3xl">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-gold-300">Our Accommodation</p>
+            <h2 className="font-serif text-4xl font-normal tracking-tight sm:text-5xl lg:text-6xl">
+              Make every moment one to remember
+            </h2>
+            <p className="mx-auto mt-6 max-w-2xl font-serif text-lg leading-relaxed text-white/95 sm:text-xl">
+              At New Leaders Hotel, every detail is crafted to elevate your experience. Whether you’re here for business, a special celebration, or a peaceful getaway, we blend comfort, elegance, and heartfelt service to create moments that linger long after your stay.
+            </p>
+            <div className="mt-9">
+              <Link
+                to="/rooms"
+                className="inline-flex items-center justify-center border border-white/90 bg-gold-500/90 px-8 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-gold-600"
+              >
+                Explore Our Rooms
+              </Link>
+            </div>
           </div>
-          <Link to="/rooms" className="block overflow-hidden rounded-2xl shadow-md">
-            <Img media={bestRoom?.main_image} className="aspect-[16/10] w-full object-cover transition-transform duration-500 hover:scale-[1.02]" label={bestRoom?.name ?? 'Rooms & Suites'} />
-          </Link>
-        </div>
-      </Section>
+        </Container>
+      </section>
 
       <Section>
         <div className="grid items-center gap-12 lg:grid-cols-2">
