@@ -118,7 +118,7 @@ export default function Home() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-forest-900/60 to-forest-900/85" aria-hidden />
         <Container>
           <Reveal>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-gold-300">Accommodation</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-gold-300">Our Accommodation</p>
             <h2 className="text-5xl font-semibold sm:text-6xl">Rooms & Suites</h2>
             <p className="mx-auto mt-4 max-w-xl text-white/85">
               Comfortable rooms with modern conveniences, cozy mattresses and city views. Contact our team for current room details and rates.

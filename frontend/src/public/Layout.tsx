@@ -32,10 +32,10 @@ export function Brand({ light, centered = false, showName = false }: { light?: b
           )}
           {showName && (
             <div className="flex flex-col items-center justify-center leading-tight">
-              <span className={cn('max-w-full break-words font-serif text-[12px] font-semibold italic sm:hidden', light ? 'text-white' : 'text-forest-800')}>{brandName}</span>
+              <span className={cn('max-w-full break-words font-serif text-[11px] font-semibold italic sm:hidden', light ? 'text-white' : 'text-forest-800')}>{p?.name ?? brandName}</span>
               <span className={cn('hidden max-w-full break-words font-serif text-[16px] font-semibold italic sm:block sm:text-[20px]', light ? 'text-white' : 'text-forest-800')}>{p?.name ?? brandName}</span>
               {p?.branch_name && (
-                <span className={cn('mt-1 hidden font-sans text-[8px] font-semibold uppercase tracking-[0.14em] sm:block sm:text-[10px]', light ? 'text-gold-300' : 'text-gold-500')}>{p.branch_name}</span>
+                <span className={cn('mt-0.5 font-sans text-[7px] font-semibold uppercase tracking-[0.12em] sm:mt-1 sm:text-[10px] sm:tracking-[0.14em]', light ? 'text-gold-300' : 'text-gold-500')}>{p.branch_name}</span>
               )}
             </div>
           )}

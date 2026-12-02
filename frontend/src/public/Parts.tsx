@@ -121,7 +121,6 @@ export function RoomCard({ room, shuffleImages = false }: { room: any; shuffleIm
       <div className="space-y-3 p-5">
         <div className="flex items-start justify-between gap-3"><h3 className="text-2xl font-semibold text-forest-800">{room.name}</h3>
           {room.is_sample && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-800">Sample</span>}</div>
-        <p className="line-clamp-2 text-sm text-[#4b5750]">{room.short_description}</p>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#5b665f]"><span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />Up to {room.max_occupancy} guests</span>{room.bed_configuration && <span className="flex items-center gap-1"><BedDouble className="h-3.5 w-3.5" />{room.bed_configuration}</span>}</div>
         <div className="flex items-center justify-between border-t border-sand pt-3">
           <div>{room.default_rate_minor ? <><span className="text-[11px] uppercase text-[#7a847e]">From</span><div className="text-lg font-semibold text-forest-800">{money(room.default_rate_minor)}<span className="text-xs font-normal text-[#7a847e]"> / night</span></div></> : <span className="text-sm text-[#7a847e]">Rate on request</span>}</div>
