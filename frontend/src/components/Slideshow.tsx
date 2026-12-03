@@ -103,17 +103,17 @@ export function GallerySlideshow({
         </div>
       )}
 
-      {/* Continuous moving filmstrip */}
+      {/* Thumbnail strip */}
       {images.length > 1 && (
-        <div className="overflow-hidden rounded-xl py-2">
-          <div className="animate-marquee gap-3">
-            {[...images, ...images].map((g, i) => (
+        <div className="overflow-x-auto rounded-xl py-2">
+          <div className="flex justify-center gap-3">
+            {images.map((g, i) => (
               <button
-                key={`${g.id}-${i}`}
+                key={g.id ?? i}
                 type="button"
-                onClick={() => setIdx(i % images.length)}
+                onClick={() => setIdx(i)}
                 className={`h-24 w-36 shrink-0 overflow-hidden rounded-lg border-2 transition-transform duration-300 hover:scale-105 ${
-                  i % images.length === idx % images.length ? 'border-gold-500' : 'border-transparent opacity-80 hover:opacity-100'
+                  i === idx % images.length ? 'border-gold-500' : 'border-transparent opacity-80 hover:opacity-100'
                 }`}
               >
                 <MediaPreview media={g} className="h-full w-full object-cover" sizes="150px" />

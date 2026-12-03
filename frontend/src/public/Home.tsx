@@ -117,10 +117,10 @@ export default function Home() {
           <div className="mx-auto max-w-3xl">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-gold-300">Our Accommodation</p>
             <h2 className="font-serif text-4xl font-normal tracking-tight sm:text-5xl lg:text-6xl">
-              Make every moment one to remember
+              Experience Comfort. Create Lasting Memories
             </h2>
             <p className="mx-auto mt-6 max-w-2xl font-serif text-lg leading-relaxed text-white/95 sm:text-xl">
-              At New Leaders Hotel, every detail is crafted to elevate your experience. Whether you’re here for business, a special celebration, or a peaceful getaway, we blend comfort, elegance, and heartfelt service to create moments that linger long after your stay.
+              At New Leaders Hotel and Event Centre, we offer a welcoming retreat where quality service, stylish spaces and guest satisfaction come first. Whether you are here for work, an important occasion or a peaceful getaway, our well-equipped rooms and excellent facilities provide the perfect setting for an enjoyable visit. We look forward to making your time with us truly special.
             </p>
             <div className="mt-9">
               <Link

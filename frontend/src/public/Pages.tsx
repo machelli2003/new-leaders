@@ -3,8 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { LuBedDouble as BedDouble, LuCheck as Check, LuChevronDown as ChevronDown, LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight, LuClock as Clock, LuMail as Mail, LuMapPin as MapPin, LuPhone as Phone, LuRuler as Ruler, LuUsers as Users, LuWifi as Wifi, LuWind as Wind, LuX as X } from 'react-icons/lu'
 import type { IconType } from 'react-icons'
 import { BiCloset } from 'react-icons/bi'
-import { FaBaby, FaBed, FaCar, FaDumbbell, FaHotTubPerson, FaLock, FaMicrophone, FaMugHot, FaPersonSwimming, FaPhone, FaShower, FaSpa, FaTemperatureHigh, FaTv, FaUtensils, FaWifi, FaWineGlass } from 'react-icons/fa6'
-import { MdBalcony, MdDesk, MdDry, MdEventSeat, MdKitchen, MdLiveTv, MdLocalLaundryService, MdOutlineAutoAwesome } from 'react-icons/md'
+import { FaBaby, FaBed, FaCar, FaDumbbell, FaHotTubPerson, FaLock, FaMicrophone, FaMugHot, FaMusic, FaPersonSwimming, FaPhone, FaShower, FaSpa, FaTemperatureHigh, FaTv, FaUsers, FaUtensils, FaWifi, FaWineGlass } from 'react-icons/fa6'
+import { MdBalcony, MdDesk, MdDry, MdEventSeat, MdKitchen, MdLiveTv, MdLocalLaundryService, MdOutlineAutoAwesome, MdTableRestaurant } from 'react-icons/md'
 import { TbAirConditioning } from 'react-icons/tb'
 import { Img } from '@/components/Img'
 import { GallerySlideshow } from '@/components/Slideshow'
@@ -41,8 +41,11 @@ const AMENITY_ICONS: Array<[RegExp, IconType]> = [
   [/wi-?fi|internet/i, FaWifi],
   [/\b(air\s*condition(er|ing)?|ac|cool(ing)?|fan|climate)\b/i, TbAirConditioning],
   [/wardrobe|closet|cabinet/i, BiCloset],
-  [/study|desk|table|chair|work/i, MdDesk],
-  [/seating/i, MdEventSeat],
+  [/guests?/i, FaUsers],
+  [/music|sound|dj/i, FaMusic],
+  [/chiavari|chair|seating/i, MdEventSeat],
+  [/short\/long\s*tables|tables/i, MdTableRestaurant],
+  [/study|desk|table|work/i, MdDesk],
   [/safe|lock|box|security/i, FaLock],
   [/mini\s?bar|fridge|refrigerator|drink/i, FaWineGlass],
   [/crib|baby|child|family|extra mattress/i, FaBaby],
@@ -298,21 +301,22 @@ export function Events() {
   </>)
 }
 
-const DEFAULT_VENUE_AMENITIES = [
-  { id: 'ac', name: 'Air Conditioning' },
-  { id: 'wifi', name: 'Free High-Speed Wi-Fi' },
-  { id: 'seating', name: 'Flexible Seating & Tables' },
-  { id: 'audio', name: 'Audio & Presentation Ready' },
-  { id: 'parking', name: 'On-Site Guest Parking' },
-  { id: 'catering', name: 'Catering & Refreshments (On Request)' },
-]
+function venueDefaultAmenities(capacity: number) {
+  return [
+    { id: 'guests', name: `Up to ${capacity} Guests` },
+    { id: 'music', name: 'Music' },
+    { id: 'chairs', name: 'Chiavari/Foldable Chairs' },
+    { id: 'tables', name: 'Short/Long Tables' },
+    { id: 'wifi', name: 'Free WiFi' },
+  ]
+}
 
 export function EventVenueDetail() {
   const { slug = '' } = useParams()
   const venues = useEventVenues()
   const v = venues.data?.find((item: any) => item.slug === slug || item.id === slug)
   const imgs = v ? uniqueMedia(v.main_image, v.gallery_images) : []
-  const venueAmenities: any[] = v?.amenities?.length ? v.amenities : DEFAULT_VENUE_AMENITIES
+  const venueAmenities: any[] = v?.amenities?.length ? v.amenities : v ? venueDefaultAmenities(v.capacity) : []
   const rate = v?.daily_rate_minor ?? v?.hourly_rate_minor
 
   return (
