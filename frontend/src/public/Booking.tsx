@@ -58,7 +58,7 @@ export function BookingSearch() {
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>{c.per_room_total_minor != null ? <><div className="text-xl font-semibold text-forest-800">{money(c.per_room_total_minor, c.currency)}</div><div className="text-xs text-[#7a847e]">per room for {c.nights} night{c.nights === 1 ? '' : 's'} (avg {money(c.avg_nightly_minor, c.currency)}/night, taxes included)</div></> : <span className="text-sm text-[#7a847e]">Price unavailable</span>}</div>
                     {c.available_rooms === 0 ? <span className="rounded bg-stone-200 px-3 py-1.5 text-sm">Sold out</span> :
-                      <div className="flex items-center gap-2"><span className="text-xs text-[#7a847e]">{c.available_rooms <= 3 ? `Only ${c.available_rooms} left` : ''}</span>
+                      <div className="flex items-center gap-2"><span className="text-xs text-[#7a847e]">{c.available_rooms <= 3 ? `Only ${c.available_rooms} left` : `${c.available_rooms} rooms left`}</span>
                         <Select aria-label={`Rooms of ${c.name}`} className="w-24" value={qty[c.category_id] ?? 0} onChange={(e) => setQty({ ...qty, [c.category_id]: Number(e.target.value) })}>{Array.from({ length: Math.min(c.available_rooms, 5) + 1 }, (_, i) => <option key={i} value={i}>{i === 0 ? 'Select' : `${i} room${i > 1 ? 's' : ''}`}</option>)}</Select></div>}
                   </div></div></Card>))}
           </div>
