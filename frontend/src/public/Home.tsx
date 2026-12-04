@@ -200,10 +200,10 @@ export default function Home() {
       {!!gallery?.length && (
         <Section tone="sand">
           <Heading eyebrow="Gallery" title="A Glimpse of New Leaders Hotel" desc="Explore our rooms, grounds, dining, and event spaces." center />
-          <div className="overflow-hidden rounded-xl py-2">
-            <div className="animate-marquee gap-4">
-              {[...gallery.slice(0, 10), ...gallery.slice(0, 10)].map((g, i) => (
-                <Link key={`${g.id}-${i}`} to="/gallery" className="group h-56 w-72 shrink-0 overflow-hidden rounded-xl shadow-sm sm:h-64 sm:w-80">
+          <div className="overflow-x-auto rounded-xl py-2">
+            <div className="flex gap-4">
+              {gallery.map((g) => (
+                <Link key={g.id} to="/gallery" className="group h-56 w-72 shrink-0 overflow-hidden rounded-xl shadow-sm sm:h-64 sm:w-80">
                   <MediaPreview media={g} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" sizes="320px" />
                 </Link>
               ))}

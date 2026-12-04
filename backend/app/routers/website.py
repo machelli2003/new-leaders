@@ -127,8 +127,16 @@ async def public_offers():
 @router.get("/gallery", dependencies=[Depends(public_limiter)])
 async def public_gallery():
     items = await get_db().media.find({"status": "published", "category": {"$ne": "logo"}}).sort([("order", 1), ("created_at", -1)]).to_list(None)
-    return [{"id": m["_id"], "url": m["url"], "variants": m.get("variants", {}), "alt": m.get("alt_text", ""), "title": m.get("title", ""),
-             "description": m.get("description", ""), "width": m.get("width"), "height": m.get("height")} for m in items]
+    seen: set[tuple] = set()
+    out = []
+    for m in items:
+        sig = (m.get("size"), m.get("width"), m.get("height")) if m.get("size") else (m["_id"],)
+        if sig in seen:
+            continue
+        seen.add(sig)
+        out.append({"id": m["_id"], "url": m["url"], "variants": m.get("variants", {}), "alt": m.get("alt_text", ""), "title": m.get("title", ""),
+                    "description": m.get("description", ""), "width": m.get("width"), "height": m.get("height")})
+    return out
 
 
 def _public_category(c: dict) -> dict:
