@@ -20,7 +20,7 @@ export function Brand({ light, centered = false, showName = false }: { light?: b
     ? [centeredNameParts[2], p?.branch_name?.replace(/\s+Branch$/i, '')].filter(Boolean).join(' · ')
     : p?.branch_name
   return (
-    <Link to="/" className={cn('flex items-center gap-3', centered && 'absolute left-1/2 top-1/2 z-0 w-max max-w-[50vw] -translate-x-1/2 -translate-y-1/2 flex-col justify-center gap-0 text-center sm:max-w-[380px]')} aria-label={`${p?.name ?? 'New Leaders Hotel'} home`}>
+    <Link to="/" className={cn('flex items-center gap-3', centered && 'min-w-0 flex-1 flex-col justify-center gap-0 px-1 text-center sm:absolute sm:left-1/2 sm:top-1/2 sm:z-0 sm:w-max sm:max-w-[380px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:flex-none sm:px-0')} aria-label={`${p?.name ?? 'New Leaders Hotel'} home`}>
       {centered ? (
         <>
           {!showName && p?.logo_image && (
@@ -101,16 +101,16 @@ export function PublicLayout() {
           ? cn('fixed inset-x-0 top-0', homeOverlay ? 'bg-transparent shadow-none' : 'bg-ivory/95 shadow-md backdrop-blur-xl')
           : 'sticky top-0 bg-ivory/95 shadow-sm backdrop-blur-xl',
       )}>
-        <div className="relative mx-auto flex h-24 w-full items-center justify-between px-4 sm:h-28 sm:px-7 lg:px-9">
-          <button type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls={open ? 'site-menu' : undefined} onClick={() => setOpen((value) => !value)} className={cn('relative z-10 inline-flex w-fit items-center gap-2 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors', homeOverlay ? 'text-white hover:text-gold-300' : 'text-forest-800 hover:text-gold-600')}>
-            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        <div className="relative mx-auto flex h-24 w-full items-center justify-between gap-2 px-3 sm:h-28 sm:px-7 lg:px-9">
+          <button type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls={open ? 'site-menu' : undefined} onClick={() => setOpen((value) => !value)} className={cn('relative z-10 inline-flex shrink-0 items-center gap-1.5 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors sm:gap-2 sm:text-xs sm:tracking-[0.12em]', homeOverlay ? 'text-white hover:text-gold-300' : 'text-forest-800 hover:text-gold-600')}>
+            {open ? <X className="h-5 w-5 sm:h-6 sm:w-6" /> : <Menu className="h-5 w-5 sm:h-6 sm:w-6" />}
             <span>{open ? 'Close' : 'Menu'}</span>
           </button>
           <Brand centered light={homeOverlay} showName={!isHome || !homeOverlay} />
-          <div className={cn('relative z-10 flex min-w-0 items-center justify-end gap-2 sm:gap-4 lg:gap-6', homeOverlay ? 'text-white' : 'text-forest-800')}>
+          <div className={cn('relative z-10 flex shrink-0 items-center justify-end gap-2 sm:gap-4 lg:gap-6', homeOverlay ? 'text-white' : 'text-forest-800')}>
             <Link to="/contact" className="hidden text-xs font-medium uppercase tracking-[0.08em] transition-colors hover:text-gold-300 md:inline-flex lg:text-sm">Contact us</Link>
             <span aria-hidden="true" className={cn('hidden h-5 w-px lg:block', homeOverlay ? 'bg-white/50' : 'bg-forest-800/35')} />
-            <Link to="/book" className="inline-flex h-10 items-center justify-center border border-gold-400 bg-gold-500 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-gold-600 sm:h-12 sm:px-6 sm:text-xs">
+            <Link to="/book" className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap border border-gold-400 bg-gold-500 px-2.5 text-[9px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-gold-600 sm:h-12 sm:px-6 sm:text-xs sm:tracking-[0.08em]">
               Reserve a room
             </Link>
           </div>
