@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Img } from '@/components/Img'
 import { MediaPreview } from '@/components/MediaPreview'
 import { Container, EventVenueCard, Heading, Section } from './Parts'
-import { useEventVenues, useGallery, useItems, useOffers, useRooms, useSection } from './data'
+import { useEventVenues, useGallery, useItems, useRooms, useSection } from './data'
 import { Seo } from '@/components/Seo'
 
 function SkeletonCards({ count = 3, cols = 'md:grid-cols-2 lg:grid-cols-3' }: { count?: number; cols?: string }) {
@@ -26,7 +26,6 @@ export default function Home() {
   const { data: allRooms } = useRooms(false)
   const { data: facilities, isLoading: facilitiesLoading } = useItems('facility')
   const { data: gallery } = useGallery()
-  const { data: offers } = useOffers()
   const { data: testimonials } = useItems('testimonial')
   const { data: eventVenues, isLoading: venuesLoading } = useEventVenues()
 
@@ -80,33 +79,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {!!offers?.length && (
-        <Section tone="sand">
-          <Heading eyebrow="Exclusive" title="Special Offers" desc="Make the most of your stay with our seasonal packages." center />
-          <div className="grid gap-6 md:grid-cols-2">
-            {offers.slice(0, 2).map((o) => (
-              <div key={o.id} className="group overflow-hidden rounded-2xl border border-sand bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg md:flex">
-                <Img media={o.image} className="h-52 w-full object-cover md:h-auto md:w-2/5" />
-                <div className="flex flex-col justify-between p-6">
-                  <div>
-                    <h3 className="text-2xl font-semibold text-forest-800">{o.title}</h3>
-                    <p className="mt-2 text-sm text-[#4b5750]">{o.description}</p>
-                    {o.code && !o.hide_code && (
-                      <p className="mt-3 text-sm">
-                        Promo code: <b className="rounded bg-gold-300/25 px-2 py-0.5 text-gold-600">{o.code}</b>
-                      </p>
-                    )}
-                  </div>
-                  <Button asChild variant="default" size="sm" className="mt-4 self-start">
-                    <Link to="/offers">View Offer <ArrowRight className="h-3.5 w-3.5" /></Link>
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Section>
-      )}
 
       <section className="relative isolate flex min-h-[520px] items-center overflow-hidden bg-neutral-900 py-24 text-center text-white sm:min-h-[600px] sm:py-32">
         {bestRoom?.main_image && (

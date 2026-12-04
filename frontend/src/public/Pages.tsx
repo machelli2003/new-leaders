@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { LuBedDouble as BedDouble, LuCheck as Check, LuChevronDown as ChevronDown, LuChevronLeft as ChevronLeft, LuChevronRight as ChevronRight, LuClock as Clock, LuMail as Mail, LuMapPin as MapPin, LuPhone as Phone, LuRuler as Ruler, LuUsers as Users, LuWifi as Wifi, LuWind as Wind, LuX as X } from 'react-icons/lu'
 import type { IconType } from 'react-icons'
@@ -69,6 +69,11 @@ function amenityIcon(name: string): IconType {
 
 function RoomCarousel({ imgs, name }: { imgs: any[]; name: string }) {
   const [active, setActive] = useState(0)
+  useEffect(() => {
+    if (imgs.length <= 1) return
+    const id = setInterval(() => setActive((i) => (i + 1) % imgs.length), 3500)
+    return () => clearInterval(id)
+  }, [imgs.length])
   if (!imgs.length) return null
   const prev = () => setActive((i) => (i - 1 + imgs.length) % imgs.length)
   const next = () => setActive((i) => (i + 1) % imgs.length)
@@ -77,28 +82,28 @@ function RoomCarousel({ imgs, name }: { imgs: any[]; name: string }) {
 
   return (
     <div className="relative w-full overflow-hidden bg-neutral-900">
-      <div className="flex h-[360px] items-center justify-center gap-1 sm:h-[440px] lg:h-[520px]">
+      <div className="flex h-[360px] w-full items-stretch gap-1 sm:h-[440px] lg:h-[520px]">
         {imgs.length > 2 && (
           <button
             type="button"
             onClick={prev}
             aria-label="Previous photo"
-            className="hidden h-full shrink-0 overflow-hidden opacity-85 transition-opacity hover:opacity-100 md:block"
+            className="hidden h-full flex-1 overflow-hidden opacity-85 transition-opacity hover:opacity-100 md:block"
           >
-            <Img media={imgs[prevIdx]} eager className="h-full w-auto object-contain" sizes="33vw" label={name} />
+            <Img media={imgs[prevIdx]} eager className="h-full w-full object-cover" sizes="33vw" label={name} />
           </button>
         )}
-        <div className="relative h-full shrink-0 overflow-hidden">
-          <Img media={imgs[active]} eager className="h-full w-auto max-w-full object-contain" sizes="(min-width:768px) 50vw, 100vw" label={name} />
+        <div className={`relative h-full overflow-hidden ${imgs.length > 2 ? 'w-full md:w-[44%]' : imgs.length === 2 ? 'w-full md:w-2/3' : 'w-full'}`}>
+          <Img media={imgs[active]} eager className="h-full w-full object-cover" sizes="(min-width:768px) 50vw, 100vw" label={name} />
         </div>
         {imgs.length > 1 && (
           <button
             type="button"
             onClick={next}
             aria-label="Next photo"
-            className="hidden h-full shrink-0 overflow-hidden opacity-85 transition-opacity hover:opacity-100 md:block"
+            className="hidden h-full flex-1 overflow-hidden opacity-85 transition-opacity hover:opacity-100 md:block"
           >
-            <Img media={imgs[nextIdx]} eager className="h-full w-auto object-contain" sizes="33vw" label={name} />
+            <Img media={imgs[nextIdx]} eager className="h-full w-full object-cover" sizes="33vw" label={name} />
           </button>
         )}
       </div>
@@ -109,7 +114,7 @@ function RoomCarousel({ imgs, name }: { imgs: any[]; name: string }) {
             type="button"
             onClick={prev}
             aria-label="Previous photo"
-            className="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-forest-800 shadow-lg transition hover:scale-105 hover:bg-white sm:left-6"
+            className="absolute left-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-forest-800 shadow-lg transition hover:scale-105 hover:bg-white md:flex sm:left-6"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -117,7 +122,7 @@ function RoomCarousel({ imgs, name }: { imgs: any[]; name: string }) {
             type="button"
             onClick={next}
             aria-label="Next photo"
-            className="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-forest-800 shadow-lg transition hover:scale-105 hover:bg-white sm:right-6"
+            className="absolute right-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-forest-800 shadow-lg transition hover:scale-105 hover:bg-white md:flex sm:right-6"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
@@ -394,7 +399,7 @@ export function Offers() {
   const q = useOffers()
   return (<><Seo title="Special Offers" path="/offers" /><PageHero title="Special Offers" />
     <Section><QueryState q={q as any} empty={{ show: !q.data?.length, text: 'There are no special offers at the moment. Please check back soon.' }}>
-      <div className="grid gap-6 md:grid-cols-2">{q.data?.map((o) => <article key={o.id} className="overflow-hidden rounded-2xl border border-sand bg-white"><Img media={o.image} className="aspect-[16/8] w-full" label="Offer" /><div className="space-y-2 p-6"><h2 className="text-3xl font-semibold text-forest-800">{o.title}</h2><p className="text-[#4b5750]">{o.description}</p>
+      <div className="mx-auto grid max-w-4xl gap-6">{q.data?.map((o) => <article key={o.id} className="rounded-2xl border border-sand bg-white p-6 shadow-sm sm:p-8"><div className="space-y-3"><h2 className="text-3xl font-semibold text-forest-800">{o.title}</h2><div className="whitespace-pre-line leading-relaxed text-[#4b5750]">{o.description}</div>
         {o.code && !o.hide_code && <p className="text-sm">Promo code: <b className="rounded bg-gold-300/30 px-2 py-0.5">{o.code}</b></p>}{o.valid_to && <p className="text-xs text-[#7a847e]">Valid until {o.valid_to}</p>}
         <Button asChild variant="gold" className="mt-2"><Link to="/booking/search">Book now</Link></Button></div></article>)}</div></QueryState></Section></>)
 }
@@ -418,13 +423,16 @@ export function Contact() {
             {(p?.address || p?.town) && (
               <div className="flex gap-4 p-5">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold-300/20"><MapPin className="h-5 w-5 text-gold-500" /></span>
-                <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7a847e]">Visit us</p><p className="mt-1 leading-relaxed text-[#38443d]">{[p.address, p.town, p.region, p.country].filter(Boolean).join(', ')}</p></div>
+                <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7a847e]">Visit us</p><p className="mt-1 leading-relaxed text-[#38443d]">{[p.address, p.town, p.region, p.country].filter(Boolean).join(', ')}</p><p className="mt-0.5 text-sm text-[#5b665f]">6JW9+FGR, Old Tafo</p></div>
               </div>
             )}
             {!!p?.phones?.length && (
               <div className="flex gap-4 p-5">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold-300/20"><Phone className="h-5 w-5 text-gold-500" /></span>
-                <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7a847e]">Call reception</p><div className="mt-1 flex flex-col gap-1">{p.phones.map((x: string) => <a key={x} href={`tel:${x}`} className="font-medium text-forest-800 hover:text-gold-600">{x}</a>)}</div></div>
+                <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7a847e]">Call reception</p><div className="mt-1 flex flex-col gap-1">{p.phones.map((x: string) => {
+                  const num = (x.match(/[+\d][\d\s()-]{5,}/)?.[0] ?? x).replace(/[^\d+]/g, '')
+                  return <a key={x} href={`tel:${num}`} className="font-medium text-forest-800 hover:text-gold-600">{x}</a>
+                })}</div></div>
               </div>
             )}
             {!!p?.emails?.length && (

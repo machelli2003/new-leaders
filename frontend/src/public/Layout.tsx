@@ -111,7 +111,7 @@ export function PublicLayout() {
             <Link to="/contact" className="hidden text-xs font-medium uppercase tracking-[0.08em] transition-colors hover:text-gold-300 md:inline-flex lg:text-sm">Contact us</Link>
             <span aria-hidden="true" className={cn('hidden h-5 w-px lg:block', homeOverlay ? 'bg-white/50' : 'bg-forest-800/35')} />
             <Link to="/book" className="inline-flex h-10 items-center justify-center border border-gold-400 bg-gold-500 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-gold-600 sm:h-12 sm:px-6 sm:text-xs">
-              Reserve
+              Reserve a room
             </Link>
           </div>
         </div>
@@ -154,8 +154,11 @@ export function PublicLayout() {
           <div>
             <h3 className="mb-4 font-serif text-lg text-[#e7d7ac]">Contact</h3>
             <ul className="space-y-3 text-sm">
-              {(p?.address || p?.town) && <li className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#e7d7ac]" /><span>{[p.address, p.town, p.region].filter(Boolean).join(', ')}</span></li>}
-              {p?.phones?.map((x: string) => <li key={x} className="flex items-center gap-2"><Phone className="h-4 w-4 shrink-0 text-[#e7d7ac]" /><a className="transition-colors hover:text-white" href={`tel:${x}`}>{x}</a></li>)}
+              {(p?.address || p?.town) && <li className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#e7d7ac]" /><div><div>{[p.address, p.town, p.region].filter(Boolean).join(', ')}</div><div className="text-xs text-white/70">6JW9+FGR, Old Tafo</div></div></li>}
+              {p?.phones?.map((x: string) => {
+                const num = (x.match(/[+\d][\d\s()-]{5,}/)?.[0] ?? x).replace(/[^\d+]/g, '')
+                return <li key={x} className="flex items-center gap-2"><Phone className="h-4 w-4 shrink-0 text-[#e7d7ac]" /><a className="transition-colors hover:text-white" href={`tel:${num}`}>{x}</a></li>
+              })}
               {p?.emails?.map((x: string) => <li key={x} className="flex items-center gap-2"><Mail className="h-4 w-4 shrink-0 text-[#e7d7ac]" /><a className="break-all transition-colors hover:text-white" href={`mailto:${x}`}>{x}</a></li>)}
               {!p?.phones?.length && !p?.emails?.length && <li className="text-white/50">Contact details coming soon</li>}
             </ul>
