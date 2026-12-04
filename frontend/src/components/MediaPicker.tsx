@@ -14,7 +14,7 @@ export function MediaPicker({ value, onChange, multiple, category = 'other', lab
   const ids: string[] = Array.isArray(value) ? value : value ? [value] : []
   const [open, setOpen] = useState(false); const [q, setQ] = useState(''); const [busy, setBusy] = useState(false)
   const file = useRef<HTMLInputElement>(null); const qc = useQueryClient()
-  const lib = useGet(['media-pick'], '/media', { q, page_size: 60 }, open)
+  const lib = useGet(['media-pick'], '/media', { q, page_size: 200 }, open)
   const all = useGet(['media-all'], '/media', { page_size: 200 })
   const byId = new Map<string, any>((all.data?.items ?? []).map((m: any) => [m.id, m]))
   const selectable = (lib.data?.items ?? []).filter((m: any) => m.media_type !== 'video')
