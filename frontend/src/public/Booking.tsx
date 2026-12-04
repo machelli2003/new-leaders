@@ -53,8 +53,7 @@ export function BookingSearch() {
               <Card key={c.category_id} className={`overflow-hidden border-sand bg-white sm:flex ${c.available_rooms === 0 ? 'opacity-60' : ''}`}>
                 <Img media={c.main_image} className="h-48 w-full sm:h-auto sm:w-64" sizes="256px" label={c.name} />
                 <div className="flex flex-1 flex-col justify-between gap-4 p-5">
-                  <div><h2 className="text-2xl font-semibold text-forest-800"><Link to={`/rooms/${c.slug}`} className="hover:underline">{c.name}</Link></h2><p className="mt-1 line-clamp-2 text-sm text-[#4b5750]">{c.short_description}</p>
-                    <p className="mt-1 text-xs text-[#7a847e]">Up to {c.max_occupancy} guests{c.bed_configuration ? ` · ${c.bed_configuration}` : ''}</p></div>
+                  <div><h2 className="text-2xl font-semibold text-forest-800"><Link to={`/rooms/${c.slug}`} className="hover:underline">{c.name}</Link></h2></div>
                   <div className="flex flex-wrap items-end justify-between gap-3 sm:flex-nowrap">
                     <div className="min-w-0 flex-1">{c.per_room_total_minor != null ? <><div className="text-xl font-semibold text-forest-800">{money(c.per_room_total_minor, c.currency)}</div><div className="text-xs text-[#7a847e]">per room for {c.nights} night{c.nights === 1 ? '' : 's'} (avg {money(c.avg_nightly_minor, c.currency)}/night, taxes included)</div></> : <span className="text-sm text-[#7a847e]">Price unavailable</span>}</div>
                     {c.available_rooms === 0 ? <span className="shrink-0 rounded bg-stone-200 px-3 py-1.5 text-sm">Sold out</span> :
