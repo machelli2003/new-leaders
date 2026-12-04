@@ -55,10 +55,10 @@ export function BookingSearch() {
                 <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                   <div><h2 className="text-2xl font-semibold text-forest-800"><Link to={`/rooms/${c.slug}`} className="hover:underline">{c.name}</Link></h2><p className="mt-1 line-clamp-2 text-sm text-[#4b5750]">{c.short_description}</p>
                     <p className="mt-1 text-xs text-[#7a847e]">Up to {c.max_occupancy} guests{c.bed_configuration ? ` · ${c.bed_configuration}` : ''}</p></div>
-                  <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div>{c.per_room_total_minor != null ? <><div className="text-xl font-semibold text-forest-800">{money(c.per_room_total_minor, c.currency)}</div><div className="text-xs text-[#7a847e]">per room for {c.nights} night{c.nights === 1 ? '' : 's'} (avg {money(c.avg_nightly_minor, c.currency)}/night, taxes included)</div></> : <span className="text-sm text-[#7a847e]">Price unavailable</span>}</div>
-                    {c.available_rooms === 0 ? <span className="rounded bg-stone-200 px-3 py-1.5 text-sm">Sold out</span> :
-                      <div className="flex items-center gap-2"><span className="text-xs text-[#7a847e]">{c.available_rooms <= 3 ? `Only ${c.available_rooms} left` : `${c.available_rooms} rooms left`}</span>
+                  <div className="flex flex-wrap items-end justify-between gap-3 sm:flex-nowrap">
+                    <div className="min-w-0 flex-1">{c.per_room_total_minor != null ? <><div className="text-xl font-semibold text-forest-800">{money(c.per_room_total_minor, c.currency)}</div><div className="text-xs text-[#7a847e]">per room for {c.nights} night{c.nights === 1 ? '' : 's'} (avg {money(c.avg_nightly_minor, c.currency)}/night, taxes included)</div></> : <span className="text-sm text-[#7a847e]">Price unavailable</span>}</div>
+                    {c.available_rooms === 0 ? <span className="shrink-0 rounded bg-stone-200 px-3 py-1.5 text-sm">Sold out</span> :
+                      <div className="flex shrink-0 items-center gap-2 whitespace-nowrap"><span className="text-xs text-[#7a847e]">{`${c.available_rooms} left`}</span>
                         <Select aria-label={`Rooms of ${c.name}`} className="w-24" value={qty[c.category_id] ?? 0} onChange={(e) => setQty({ ...qty, [c.category_id]: Number(e.target.value) })}>{Array.from({ length: Math.min(c.available_rooms, 5) + 1 }, (_, i) => <option key={i} value={i}>{i === 0 ? 'Select' : `${i} room${i > 1 ? 's' : ''}`}</option>)}</Select></div>}
                   </div></div></Card>))}
           </div>
