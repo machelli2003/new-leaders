@@ -315,6 +315,10 @@ export function Restaurant() {
   )
 }
 
+function cleanTel(raw: string) {
+  return (raw.match(/[+\d][\d\s()-]{5,}/)?.[0] ?? raw).replace(/[^\d+]/g, '')
+}
+
 export function Events({ filter = 'all' }: { filter?: 'all' | 'event-centre' | 'conferences' }) {
   const c = useSection('events').data?.content
   const items = useItems('event').data
@@ -356,7 +360,7 @@ export function Events({ filter = 'all' }: { filter?: 'all' | 'event-centre' | '
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/80">Contact our team if you have questions about a venue, your event date or setup.</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          {phones[0] && <Button asChild variant="gold"><a href={`tel:${phones[0]}`}>Call {phones[0]}</a></Button>}
+          {phones[0] && <Button asChild variant="gold"><a href={`tel:${cleanTel(phones[0])}`}>Call {phones[0]}</a></Button>}
           <Button asChild variant="outline"><Link to="/contact">Contact us</Link></Button>
         </div>
       </div>
@@ -484,10 +488,9 @@ export function Contact() {
             {!!p?.phones?.length && (
               <div className="flex gap-4 p-5">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold-300/20"><Phone className="h-5 w-5 text-gold-500" /></span>
-                <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7a847e]">Call reception</p><div className="mt-1 flex flex-col gap-1">{p.phones.map((x: string) => {
-                  const num = (x.match(/[+\d][\d\s()-]{5,}/)?.[0] ?? x).replace(/[^\d+]/g, '')
-                  return <a key={x} href={`tel:${num}`} className="font-medium text-forest-800 hover:text-gold-600">{x}</a>
-                })}</div></div>
+                <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7a847e]">Call reception</p><div className="mt-1 flex flex-col gap-1">{p.phones.map((x: string) => (
+                  <a key={x} href={`tel:${cleanTel(x)}`} className="font-medium text-forest-800 hover:text-gold-600">{x}</a>
+                ))}</div></div>
               </div>
             )}
             {!!p?.emails?.length && (
