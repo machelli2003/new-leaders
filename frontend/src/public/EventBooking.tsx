@@ -91,8 +91,6 @@ export function EventBooking() {
             {quote.isError && <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">{errMsg(quote.error)}</p>}
             {quote.data && !quote.data.available && <p role="alert" className="rounded bg-amber-50 p-3 text-sm text-amber-800">That time is unavailable. Please choose another time.</p>}
             {quote.data?.available && <><div className="space-y-1 text-sm"><div className="flex justify-between gap-2"><span>Daily rate (fixed)</span><span>{money(quote.data.daily_rate_minor ?? quote.data.subtotal_minor, quote.data.currency)}</span></div>
-              <div className="flex justify-between gap-2"><span>Event hours</span><span>{form.start_time}–{form.end_time}</span></div>
-              <div className="flex justify-between gap-2"><span>Venue hire</span><span>{money(quote.data.subtotal_minor, quote.data.currency)}</span></div>
               {quote.data.taxes.map((t: any) => <div key={t.name} className="flex justify-between gap-2"><span>{t.name}</span><span>{money(t.amount_minor, quote.data.currency)}</span></div>)}
               <div className="flex justify-between border-t border-sand pt-2 text-base font-semibold"><span>Total</span><span>{money(quote.data.total_minor, quote.data.currency)}</span></div></div>
               <div className="space-y-2">{options?.deposit && <label className="flex items-center justify-between gap-3 rounded border border-sand p-3 text-sm"><span><input type="radio" name="payment" value="deposit" checked={form.payment_option === 'deposit'} onChange={set('payment_option')} className="mr-2" />Pay deposit</span><b>{money(options.deposit, quote.data.currency)}</b></label>}

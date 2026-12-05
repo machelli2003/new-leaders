@@ -171,7 +171,7 @@ export default function Home() {
 
       {!!gallery?.length && (
         <Section tone="sand">
-          <Heading eyebrow="Gallery" title="Explore Our Gallery" desc="Take a visual tour of New Leaders Hotel and Event Centre, showcasing our elegant rooms, exceptional facilities, dining experiences and versatile event spaces." center />
+          <Heading eyebrow="" title="Explore Our Gallery" desc="Take a visual tour of New Leaders Hotel and Event Centre, showcasing our elegant rooms, exceptional facilities, dining experiences and versatile event spaces." center />
           <div className="overflow-x-auto rounded-xl py-2">
             <div className="flex gap-4">
               {gallery.map((g) => (

@@ -280,12 +280,6 @@ export function Restaurant() {
       />
       <Section>
         <div className="mx-auto max-w-6xl space-y-10">
-          {c?.opening_hours && (
-            <p className="flex items-start gap-2 text-[#38443d]">
-              <Clock className="mt-0.5 h-5 w-5 text-gold-500" />
-              <span className="whitespace-pre-line">{c.opening_hours}</span>
-            </p>
-          )}
           {!!c?.images?.length && (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {c.images.slice(0, 3).map((m: any, i: number) => (
@@ -341,7 +335,7 @@ export function Events({ filter = 'all' }: { filter?: 'all' | 'event-centre' | '
   return (<><Seo title={pageTitle} path={pagePath} />
     <PageHero title={pageTitle} sub={pageSub} />
     <Section>
-      <Heading eyebrow="Daily venue hire" title={filter === 'conferences' ? 'Conference Rooms' : filter === 'event-centre' ? 'Our Event Centre' : 'Choose your venue'} desc="Compare capacity and fixed daily rates, then select a date and preferred time for your event." />
+      <Heading eyebrow="Daily venue hire" title={filter === 'conferences' ? 'Conference Rooms' : filter === 'event-centre' ? 'Our Event Centre' : 'Choose your venue'} />
       <QueryState q={venues as any} empty={{ show: filteredVenues.length === 0, text: 'Venues will appear here once they are published with a daily rate.' }}>
         {venues.data && <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{filteredVenues.map((venue: any) => <EventVenueCard key={venue.id} venue={venue} />)}</div>}
       </QueryState>
