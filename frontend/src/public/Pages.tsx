@@ -396,8 +396,6 @@ export function EventVenueDetail() {
 
                   <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-sand pb-6 pt-2 text-sm text-[#38443d]">
                     <span className="flex items-center gap-2"><Users className="h-4 w-4 text-forest-800" />Up to {v.capacity} Guests</span>
-                    <span className="flex items-center gap-2"><Wifi className="h-4 w-4 text-forest-800" />Free Wi-Fi</span>
-                    <span className="flex items-center gap-2"><Wind className="h-4 w-4 text-forest-800" />Air Conditioning</span>
                   </div>
                 </div>
 
