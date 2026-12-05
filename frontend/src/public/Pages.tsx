@@ -175,7 +175,6 @@ export function RoomDetail() {
                 <div className="space-y-4">
                   <h1 className="text-4xl font-semibold text-forest-800 sm:text-5xl">{r.name}</h1>
                   {r.is_sample && <p className="inline-block rounded bg-amber-100 px-3 py-1 text-xs text-amber-900">Sample data: not confirmed hotel information.</p>}
-                  {r.short_description && <p className="text-base italic text-[#5b665f]">{r.short_description}</p>}
 
                   <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-sand pb-6 pt-2 text-sm text-[#38443d]">
                     {r.room_size_sqm && (
