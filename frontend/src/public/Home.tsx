@@ -92,7 +92,7 @@ export default function Home() {
               Experience Comfort. Create Lasting Memories
             </h2>
             <p className="mx-auto mt-6 max-w-2xl font-serif text-lg leading-relaxed text-white/95 sm:text-xl">
-              At New Leaders Hotel and Event Centre, we offer a welcoming retreat where quality service, stylish spaces and guest satisfaction come first. Whether you are here for work, an important occasion or a peaceful getaway, our well-equipped rooms and excellent facilities provide the perfect setting for an enjoyable visit. We look forward to making your time with us truly special.
+              At New Leaders Hotel and Events Centre, experience refined comfort, warm hospitality and attentive service. Whether travelling for business, hosting celebrations or enjoying a peaceful getaway, our thoughtfully furnished rooms and outstanding facilities provide the ideal setting for relaxation, convenience and unforgettable moments. Every stay is designed to exceed expectations.
             </p>
             <div className="mt-9">
               <Link
@@ -171,7 +171,7 @@ export default function Home() {
 
       {!!gallery?.length && (
         <Section tone="sand">
-          <Heading eyebrow="Gallery" title="A Glimpse of New Leaders Hotel" desc="Explore our rooms, grounds, dining, and event spaces." center />
+          <Heading eyebrow="Gallery" title="A Glimpse of New Leaders Hotel" desc="Discover our accommodation, facilities, restaurants and event venues." center />
           <div className="overflow-x-auto rounded-xl py-2">
             <div className="flex gap-4">
               {gallery.map((g) => (
@@ -207,7 +207,6 @@ export default function Home() {
       <Section tone="dark">
         <div className="flex flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-gold-300">Book Direct</p>
             <h2 className="text-4xl font-semibold sm:text-5xl">Ready for an Unforgettable Stay?</h2>
             <p className="mt-2 max-w-xl text-white/80">
               Check live availability and reserve your room at New Leaders Hotel & Events Centre in minutes.

@@ -258,65 +258,19 @@ export function Facilities() {
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{q.data?.map((f) => <article key={f.id} className="overflow-hidden rounded-xl border border-sand bg-white"><Img media={f.image} className="aspect-[16/10] w-full" label={f.title} /><div className="p-5"><h3 className="text-2xl font-semibold text-forest-800">{f.title}</h3><p className="mt-2 text-sm text-[#4b5750]">{f.body}</p></div></article>)}</div></QueryState></Section></>)
 }
 
-const RESTAURANT_DISHES: Array<[string, number]> = [
-  ['Fufu with Fish / Cow Meat Soup', 15000],
-  ['Fufu with Goat Meat Soup Only', 17000],
-  ['Fufu with Tilapia Only', 17000],
-  ['Fufu with Live Chicken Soup', 17000],
-  ['Fufu with Groundnut Soup and Live Chicken', 17000],
-  ['Fufu with Palm Nut Soup and Live Chicken', 17000],
-  ['Fried Rice / Jollof Rice with Chicken', 13000],
-  ['Fried Rice / Jollof Rice with Fish', 15000],
-  ['Fried Rice / Jollof Rice with Tilapia', 16000],
-  ['Plain Rice with Chicken Stew', 13000],
-  ['Assorted Fried Rice / Jollof Rice', 15000],
-  ['Banku with Okro Stew / Soup together with Dry Fish and Cow Meat', 16000],
-  ['Banku with Okro Stew / Soup together with Tuna and Cow Meat', 15000],
-  ['Banku with Tilapia', 15000],
-  ['Banku with Okro Soup and Live Chicken', 17000],
-  ['Waakye with Meat / Fish Stew', 13000],
-  ['Waakye with Meat / Fish Stew and Boiled Egg', 14000],
-  ['Konkonte with Groundnut Soup and Live Chicken', 17000],
-  ['Rice Ball with Live Chicken Soup', 17000],
-  ['Rice Ball with Groundnut Soup and Live Chicken', 17000],
-  ['Plain Rice with Tilapia Soup', 15000],
-  ['Plain Rice with Cow Meat Soup', 13000],
-  ['Plain Rice with Fish Soup', 13000],
-  ['Plain Rice with Goat Soup', 15000],
-  ['Plain Rice with Live Chicken Soup', 16000],
-  ['Yam / Plantain with Palava Sauce and Fish', 13000],
-  ['Yam / Plantain with Egg Sauce and Chicken', 12000],
-  ['Eba with Tilapia and Pepper', 15000],
-  ['Eba with Fish and Pepper', 13000],
-  ['Yam Chips with Fish', 13000],
-  ['Yam Chips with Tilapia', 15000],
-  ['Yam Chips Chicken', 12000],
-  ['Salad Only', 10000],
-  ['Breakfast', 10000],
-]
-
-const SPECIAL_DISHES: Array<[string, number]> = [
-  ['Pizza Small Size', 12000],
-  ['Pizza Big Size', 16000],
-  ['Chicken / Beef Noodles', 10000],
-  ['Goat Pepper Soup Only', 10000],
-  ['Plain Rice Only', 6000],
-  ['Jollof Rice Only', 7000],
-  ['Fried Egg Only', 1000],
-  ['Tilapia Soup Only', 15000],
-  ['Chicken Only', 7000],
-  ['Live Chicken Soup Only', 12000],
-  ['Fufu Only', 5000],
-  ['Fish Only', 10000],
-  ['Only Tilapia', 12000],
-  ['Fish Pepper Soup Only', 10000],
+const SIGNATURE_FOODS = [
+  { name: 'Fufu with Light Soup', image: '/images/food/fufu-light-soup.jpg' },
+  { name: 'Banku with Okro Soup', image: '/images/food/banku-okro-soup.jpg' },
+  { name: 'Jollof Rice with Chicken', image: '/images/food/jollof-rice-chicken.jpg' },
+  { name: 'Fried Rice with Chicken', image: '/images/food/fried-rice-chicken.jpg' },
+  { name: 'Boiled Yam and Plantain with Palava Sauce', image: '/images/food/yam-plantain-palava-sauce.jpg' },
+  { name: 'Konkonte with Groundnut Soup and Chicken', image: '/images/food/konkonte-groundnut-soup.jpg' },
+  { name: 'Yam Chips', image: '/images/food/yam-chips.jpg' },
+  { name: 'Pizza', image: '/images/food/pizza.jpg' },
 ]
 
 export function Restaurant() {
   const c = useSection('restaurant').data?.content
-  const dishes = c?.menu_highlights?.length
-    ? c.menu_highlights
-    : RESTAURANT_DISHES.map(([name, price_minor]) => ({ name, description: '', price_minor }))
 
   return (
     <>
@@ -326,17 +280,12 @@ export function Restaurant() {
         sub={c?.intro || 'Enjoy authentic Ghanaian dishes prepared fresh daily at our on-site restaurant, then unwind at the bar and lounge.'}
       />
       <Section>
-        <div className="mx-auto max-w-4xl space-y-12">
+        <div className="mx-auto max-w-6xl space-y-10">
           {c?.opening_hours && (
             <p className="flex items-start gap-2 text-[#38443d]">
               <Clock className="mt-0.5 h-5 w-5 text-gold-500" />
               <span className="whitespace-pre-line">{c.opening_hours}</span>
             </p>
-          )}
-          {c?.menu_url && (
-            <Button asChild variant="gold">
-              <a href={c.menu_url} target="_blank" rel="noreferrer">View restaurant menu</a>
-            </Button>
           )}
           {!!c?.images?.length && (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -347,52 +296,51 @@ export function Restaurant() {
           )}
 
           <div>
-            <h2 className="mb-4 text-3xl font-semibold text-forest-800">Dishes</h2>
-            <ul className="divide-y divide-sand rounded-2xl border border-sand bg-white px-5 shadow-sm">
-              {dishes.map((m: any, i: number) => (
-                <li key={i} className="flex items-center justify-between gap-4 py-3.5">
-                  <div>
-                    <div className="font-medium text-[#1c2420]">{m.name}</div>
-                    {m.description && <div className="text-sm text-[#5b665f]">{m.description}</div>}
+            <Heading eyebrow="Our Kitchen" title="Signature Dishes" desc="Freshly prepared Ghanaian favourites and restaurant classics." center />
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {SIGNATURE_FOODS.map((food) => (
+                <article key={food.name} className="overflow-hidden rounded-2xl border border-sand bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
+                  <div className="aspect-[4/3] overflow-hidden bg-sand/30">
+                    <img src={food.image} alt={food.name} loading="eager" className="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
                   </div>
-                  {m.price_minor ? <div className="shrink-0 font-semibold text-forest-800">{money(m.price_minor)}</div> : null}
-                </li>
+                  <div className="p-4">
+                    <h3 className="font-serif text-lg font-semibold text-forest-800">{food.name}</h3>
+                  </div>
+                </article>
               ))}
-            </ul>
-          </div>
-
-          {!c?.menu_highlights?.length && (
-            <div>
-              <h2 className="mb-4 text-3xl font-semibold text-forest-800">Special Dishes</h2>
-              <ul className="divide-y divide-sand rounded-2xl border border-sand bg-white px-5 shadow-sm">
-                {SPECIAL_DISHES.map(([name, price_minor], i) => (
-                  <li key={i} className="flex items-center justify-between gap-4 py-3.5">
-                    <div className="font-medium text-[#1c2420]">{name}</div>
-                    <div className="shrink-0 font-semibold text-forest-800">{money(price_minor)}</div>
-                  </li>
-                ))}
-              </ul>
             </div>
-          )}
+          </div>
         </div>
       </Section>
     </>
   )
 }
 
-export function Events() {
+export function Events({ filter = 'all' }: { filter?: 'all' | 'event-centre' | 'conferences' }) {
   const c = useSection('events').data?.content
   const items = useItems('event').data
   const venues = useEventVenues()
   const site = useSite().data
   const eventOptions = c?.services?.length ? c.services : items ?? []
   const phones: string[] = site?.profile?.phones ?? []
-  return (<><Seo title="Events & Conferences" path="/events" />
-    <PageHero title={c?.title ?? 'Events & Conferences'} sub="Find the right space for meetings, conferences, weddings and celebrations. Check venue availability and book your event date." />
+  const filteredVenues = (venues.data ?? []).filter((v: any) => {
+    if (filter === 'event-centre') return !/conference/i.test(v.name ?? '')
+    if (filter === 'conferences') return /conference/i.test(v.name ?? '')
+    return true
+  })
+  const pageTitle = filter === 'event-centre' ? 'Event Centre' : filter === 'conferences' ? 'Conferences' : (c?.title ?? 'Events & Conferences')
+  const pagePath = filter === 'event-centre' ? '/event-centre' : filter === 'conferences' ? '/conferences' : '/events'
+  const pageSub = filter === 'event-centre'
+    ? 'Host weddings, receptions, conventions and grand celebrations at our 500-capacity Event Centre.'
+    : filter === 'conferences'
+      ? 'Air-conditioned conference rooms for meetings, seminars, workshops and corporate events.'
+      : 'Find the right space for meetings, conferences, weddings and celebrations. Check venue availability and book your event date.'
+  return (<><Seo title={pageTitle} path={pagePath} />
+    <PageHero title={pageTitle} sub={pageSub} />
     <Section>
-      <Heading eyebrow="Daily venue hire" title="Choose your venue" desc="Compare capacity, fixed daily rates and available hours, then select a date for your event." />
-      <QueryState q={venues as any} empty={{ show: venues.data?.length === 0, text: 'Event venues will appear here once they are published with a daily rate.' }}>
-        {venues.data && <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{venues.data.map((venue: any) => <EventVenueCard key={venue.id} venue={venue} />)}</div>}
+      <Heading eyebrow="Daily venue hire" title={filter === 'conferences' ? 'Conference Rooms' : filter === 'event-centre' ? 'Our Event Centre' : 'Choose your venue'} desc="Compare capacity and fixed daily rates, then select a date and preferred time for your event." />
+      <QueryState q={venues as any} empty={{ show: filteredVenues.length === 0, text: 'Venues will appear here once they are published with a daily rate.' }}>
+        {venues.data && <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{filteredVenues.map((venue: any) => <EventVenueCard key={venue.id} venue={venue} />)}</div>}
       </QueryState>
     </Section>
     {!!eventOptions.length && <Section tone="sand">
@@ -449,7 +397,6 @@ export function EventVenueDetail() {
 
                   <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-sand pb-6 pt-2 text-sm text-[#38443d]">
                     <span className="flex items-center gap-2"><Users className="h-4 w-4 text-forest-800" />Up to {v.capacity} Guests</span>
-                    <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-forest-800" />{v.opening_time} – {v.closing_time}</span>
                     <span className="flex items-center gap-2"><Wifi className="h-4 w-4 text-forest-800" />Free Wi-Fi</span>
                     <span className="flex items-center gap-2"><Wind className="h-4 w-4 text-forest-800" />Air Conditioning</span>
                   </div>

@@ -65,6 +65,8 @@ export default function App() {
           <Route path="facilities" element={<Facilities />} />
           <Route path="restaurant" element={<Restaurant />} />
           <Route path="events" element={<Events />} />
+          <Route path="event-centre" element={<Events filter="event-centre" />} />
+          <Route path="conferences" element={<Events filter="conferences" />} />
           <Route path="events/book" element={<EventBooking />} />
           <Route path="events/:slug" element={<EventVenueDetail />} />
           <Route path="gallery" element={<Gallery />} />

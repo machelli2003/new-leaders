@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { LuArrowRight as ArrowRight, LuBedDouble as BedDouble, LuClock as Clock, LuUsers as Users } from 'react-icons/lu'
+import { LuArrowRight as ArrowRight, LuBedDouble as BedDouble, LuUsers as Users } from 'react-icons/lu'
 import { Img } from '@/components/Img'
 import { Button } from '@/components/ui/button'
 import { Field, Input, Select } from '@/components/ui/form'
@@ -144,7 +144,6 @@ export function EventVenueCard({ venue }: { venue: any }) {
         {venue.description && <p className="line-clamp-2 text-sm text-[#4b5750]">{venue.description}</p>}
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#5b665f]">
           <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />Up to {venue.capacity} guests</span>
-          <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{venue.opening_time}–{venue.closing_time}</span>
         </div>
         <div className="flex items-center justify-between border-t border-sand pt-3">
           <div><span className="text-[11px] uppercase text-[#7a847e]">From</span><div className="text-lg font-semibold text-forest-800">{money(venue.daily_rate_minor ?? venue.hourly_rate_minor)}<span className="text-xs font-normal text-[#7a847e]"> / day</span></div></div>

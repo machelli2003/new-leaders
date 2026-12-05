@@ -8,7 +8,7 @@ import { useSection, useSite } from './data'
 import { usePreview } from '@/lib/hooks'
 import { cn } from '@/lib/utils'
 
-const PRIMARY_NAV = [['/', 'Home'], ['/rooms', 'Rooms'], ['/restaurant', 'Restaurant & Bar'], ['/events', 'Events'], ['/contact', 'Contact']] as const
+const PRIMARY_NAV = [['/', 'Home'], ['/rooms', 'Rooms'], ['/restaurant', 'Restaurant & Bar'], ['/event-centre', 'Event Centre'], ['/conferences', 'Conferences'], ['/contact', 'Contact']] as const
 const DISCOVER_NAV = [['/about', 'About the hotel'], ['/offers', 'Special offers']] as const
 
 export function Brand({ light, centered = false, showName = false }: { light?: boolean; centered?: boolean; showName?: boolean }) {

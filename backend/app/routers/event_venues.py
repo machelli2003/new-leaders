@@ -250,9 +250,8 @@ async def _event_quote(db, body: EventDetails) -> tuple[dict, dict]:
         raise HTTPException(400, f"This venue accommodates up to {venue['capacity']} guests")
 
     start, end = _minutes(body.start_time), _minutes(body.end_time)
-    opening, closing = _minutes(venue["opening_time"]), _minutes(venue["closing_time"])
-    if start < opening or end > closing or end <= start:
-        raise HTTPException(400, f"Choose a time between {venue['opening_time']} and {venue['closing_time']}")
+    if end <= start:
+        raise HTTPException(400, "End time must be after start time")
     duration = end - start
     if duration < 60:
         raise HTTPException(400, "Event bookings must be at least one hour")

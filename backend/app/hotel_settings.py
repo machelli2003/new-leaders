@@ -27,7 +27,7 @@ DEFAULTS: dict[str, Any] = {
     },
     "booking": {
         "currency": "GHS",
-        "check_in_time": "14:00",
+        "check_in_time": "13:00",
         "check_out_time": "12:00",
         "min_nights": 1,
         "max_nights": 30,

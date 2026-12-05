@@ -66,7 +66,7 @@ export function EventBooking() {
             <Card><CardBody className="space-y-4">
               <h2 className="text-xl font-semibold text-forest-800">Event details</h2>
               <Field label="Venue"><Select required value={form.venue_id} onChange={set('venue_id')}><option value="">Choose a venue</option>{venues.data.map((v) => <option key={v.id} value={v.id}>{v.name} — up to {v.capacity}</option>)}</Select></Field>
-              {venue && <div className="grid gap-4 sm:grid-cols-[160px_1fr]"><Img media={venue.main_image} className="aspect-[4/3] w-full rounded-lg" label={venue.name} /><div className="space-y-1"><h3 className="font-semibold">{venue.name}</h3><p className="text-sm text-[#4b5750]">{venue.description}</p><p className="text-sm">Capacity: {venue.capacity} · {money(venue.daily_rate_minor ?? venue.hourly_rate_minor)} / day</p><p className="text-xs text-[#7a847e]">Booking hours: {venue.opening_time}–{venue.closing_time}</p></div></div>}
+              {venue && <div className="grid gap-4 sm:grid-cols-[160px_1fr]"><Img media={venue.main_image} className="aspect-[4/3] w-full rounded-lg" label={venue.name} /><div className="space-y-1"><h3 className="font-semibold">{venue.name}</h3><p className="text-sm text-[#4b5750]">{venue.description}</p><p className="text-sm">Capacity: {venue.capacity} · {money(venue.daily_rate_minor ?? venue.hourly_rate_minor)} / day</p></div></div>}
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Event date"><Input type="date" min={today} required value={form.date} onChange={set('date')} /></Field>
                 <Field label="Expected guests"><Input type="number" min={1} max={venue?.capacity ?? 10000} required value={form.attendees} onChange={set('attendees')} /></Field>
